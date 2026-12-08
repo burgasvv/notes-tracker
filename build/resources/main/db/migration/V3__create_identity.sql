@@ -9,7 +9,7 @@ create table if not exists identity (
     firstname varchar not null ,
     lastname varchar not null ,
     patronymic varchar not null ,
-    image_id uuid references image(id) on delete set null on update cascade
+    image_id uuid unique references image(id) on delete set null on update cascade
 );
 
 create index if not exists idx_identity_firstname on identity(firstname);

@@ -6,7 +6,7 @@ create table if not exists note (
     created_at timestamp not null default now() ,
     time timestamp not null check ( time > created_at ) ,
     identity_id uuid references identity(id) on delete cascade on update cascade ,
-    image_id uuid references image(id) on delete set null on update cascade
+    image_id uuid unique references image(id) on delete set null on update cascade
 );
 
 create index if not exists idx_note_title on note(title);

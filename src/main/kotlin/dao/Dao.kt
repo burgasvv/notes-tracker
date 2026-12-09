@@ -181,7 +181,7 @@ class NotificationEntity(id: EntityID<Uuid>) : UuidEntity(id), Dao, Creator<Noti
 
     override fun create(request: NotificationRequest) {
         request.noteId.let { this.note = NoteEntity[it] }
-        request.description.let { this.description = it }
+        request.description.takeIf { it.isNotBlank() }!!.let { this.description = it }
         this.createdAt = LocalDateTime.now().toKotlinLocalDateTime()
     }
 

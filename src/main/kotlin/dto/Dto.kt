@@ -55,7 +55,7 @@ data class IdentityRequest(
 @Serializable
 data class IdentityDependency(
     override val id: Uuid,
-    val authority: String,
+    val authority: Authority,
     val email: String,
     val phone: String,
     val status: Boolean,
@@ -67,7 +67,7 @@ data class IdentityDependency(
 
 data class IdentityResponse(
     override val id: Uuid,
-    val authority: String,
+    val authority: Authority,
     val email: String,
     val phone: String,
     val status: Boolean,
@@ -76,7 +76,7 @@ data class IdentityResponse(
     val patronymic: String,
     val image: ImageDependency?,
     val notes: List<NoteDependency>?,
-    val notifications: List<NotificationDependency>?
+    val notifications: List<NotificationDependency?>?
 ) : Response
 
 @Serializable

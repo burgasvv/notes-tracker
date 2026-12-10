@@ -8,6 +8,7 @@ ktor:
       - org.burgas.database.DatabaseKt.configureDatabase
       - org.burgas.serialization.SerializationKt.configureSerialization
       - org.burgas.security.SecurityKt.configureSecurity
+      - org.burgas.router.SecurityRouterKt.configureSecurityRouter
   postgres:
     url: '${POSTGRES_URL:jdbc:postgresql://localhost:5000/notes-tracker-db}'
     user: '${POSTGRES_USER:postgres}'
@@ -15,3 +16,11 @@ ktor:
   redis:
     host: '${REDIS_HOST:localhost}'
     port: '${REDIS_PORT:6000}'
+
+cookie:
+  auth:
+    encryption: '00112233445566778899aabbccddeeff'
+    sign: 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2'
+
+jwt:
+  secret: '1a091b7f-21db-4ebe-8cec-d55b3836c7fc'

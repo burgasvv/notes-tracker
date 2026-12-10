@@ -18,6 +18,12 @@ interface Response {
 }
 
 @Serializable
+data class AuthToken(val token: String)
+
+@Serializable
+data class AuthData(val email: String, val password: String)
+
+@Serializable
 data class ExceptionResponse(
     val code: Int,
     val status: String,

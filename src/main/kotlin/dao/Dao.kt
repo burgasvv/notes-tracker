@@ -28,6 +28,8 @@ import kotlin.uuid.Uuid
 
 interface Dao
 
+interface File
+
 interface Uploader {
     fun upload(fileItem: PartData.FileItem)
 }
@@ -48,7 +50,7 @@ interface ResponseMapper<out R : Response> {
     suspend fun toResponse(): R
 }
 
-class ImageEntity(id: EntityID<Uuid>) : UuidEntity(id), Uploader, DependencyMapper<ImageDependency> {
+class ImageEntity(id: EntityID<Uuid>) : UuidEntity(id), File, Uploader, DependencyMapper<ImageDependency> {
     companion object : UuidEntityClass<ImageEntity>(ImageTable)
 
     var name by ImageTable.name
@@ -64,7 +66,7 @@ class ImageEntity(id: EntityID<Uuid>) : UuidEntity(id), Uploader, DependencyMapp
     override suspend fun toDependency(): ImageDependency = ImageDependency(id.value, name, contentType)
 }
 
-class FileEntity(id: EntityID<Uuid>) : UuidEntity(id), Uploader, DependencyMapper<FileDependency> {
+class FileEntity(id: EntityID<Uuid>) : UuidEntity(id), File, Uploader, DependencyMapper<FileDependency> {
     companion object : UuidEntityClass<FileEntity>(FileTable)
 
     var name by FileTable.name

@@ -8,6 +8,7 @@
 ###
 POST /api/v1/security/login
 Host: localhost:8000
+Origin: http://localhost:8000
 Content-Type: application/json
 
 {
@@ -18,3 +19,50 @@ Content-Type: application/json
 ###
 POST /api/v1/security/logout
 Host: localhost:8000
+Origin: http://localhost:8000
+
+###
+GET /api/v1/security/authenticated
+Host: localhost:8000
+
+
+
+### Identity Requests
+
+
+
+###
+GET /api/v1/identities
+Host: localhost:8000
+
+###
+GET /api/v1/identities/by-id?identityId=3cda310e-2960-4f9f-8e1f-e96ba88d12e0
+Host: localhost:8000
+
+###
+POST /api/v1/identities/create
+Host: localhost:8000
+Origin: http://localhost:8000
+Content-Type: application/json
+
+{
+    "authority": "ADMIN",
+    "email": "burgasvv@gmail.com",
+    "password": "burgasvv",
+    "phone": "+79139563274",
+    "status": true,
+    "firstname": "Бургас",
+    "lastname": "Вячеслав",
+    "patronymic": "Васильевич"
+}
+
+###
+PUT /api/v1/identities/update
+Host: localhost:8000
+Origin: http://localhost:8000
+Content-Type: application/json
+
+{
+    "id": "3cda310e-2960-4f9f-8e1f-e96ba88d12e0",
+    "phone": "+79563217856"
+}

@@ -71,6 +71,7 @@ data class IdentityDependency(
     val image: ImageDependency?
 ) : Dependency
 
+@Serializable
 data class IdentityResponse(
     override val id: Uuid,
     val authority: Authority,

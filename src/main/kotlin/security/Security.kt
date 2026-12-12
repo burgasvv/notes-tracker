@@ -7,6 +7,8 @@ import io.ktor.server.application.*
 import io.ktor.server.auth.authentication
 import io.ktor.server.auth.jwt.JWTCredential
 import io.ktor.server.auth.jwt.jwt
+import io.ktor.server.plugins.cors.routing.CORS
+import io.ktor.server.plugins.csrf.CSRF
 import io.ktor.server.plugins.doublereceive.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
@@ -87,6 +89,30 @@ fun Application.configureSecurity() {
             transform(SessionTransportTransformerEncrypt(encryptKey, signKey))
         }
     }
+
+    install(CSRF) {
+        originMatchesHost()
+        allowOrigin("http://localhost:8000")
+    }
+
+    install(CORS) {
+        allowHost("localhost:8000", schemes = listOf("http"))
+        allowHost("localhost:4200", schemes = listOf("http"))
+        allowCredentials = true
+
+        allowMethod(HttpMethod.Options)
+        allowMethod(HttpMethod.Get)
+        allowMethod(HttpMethod.Post)
+        allowMethod(HttpMethod.Put)
+        allowMethod(HttpMethod.Patch)
+        allowMethod(HttpMethod.Delete)
+
+        allowHeader(HttpHeaders.ContentType)
+        allowHeader(HttpHeaders.Authorization)
+        allowHeader(HttpHeaders.Accept)
+        allowHeader(HttpHeaders.Origin)
+    }
+
 }
 
 private fun extractAuthHeader(call: ApplicationCall): HttpAuthHeader? {

@@ -1,11 +1,10 @@
 package org.burgas.router
 
-import io.ktor.http.HttpStatusCode
+import io.ktor.http.*
 import io.ktor.server.application.*
-import io.ktor.server.auth.authenticate
-import io.ktor.server.auth.principal
+import io.ktor.server.auth.*
 import io.ktor.server.request.*
-import io.ktor.server.response.respond
+import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.sessions.*
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +25,12 @@ fun Application.configureSecurityRouter() {
         route("/api/v1/security") {
 
             post("/login") {
+                val currentSession = call.sessions.get<AuthToken>()
+                if (currentSession != null) {
+                    call.respond(HttpStatusCode.BadRequest, "You already logged in")
+                    return@post
+                }
+
                 val authData = call.receive(AuthData::class)
 
                 val identity = suspendTransaction(db = DatabaseConnection.postgres, readOnly = true) {
@@ -54,12 +59,6 @@ fun Application.configureSecurityRouter() {
                 post("/logout") {
                     call.sessions.clear(AuthToken::class)
                     call.respond(HttpStatusCode.OK, "You successfully logged out")
-                }
-
-                get("/authenticated") {
-                    val identityEntity = call.principal<IdentityEntity>()
-                    requireNotNull(identityEntity) { "Not authenticated and not found principal" }
-                    call.respond(HttpStatusCode.OK, identityEntity.toResponse())
                 }
             }
         }

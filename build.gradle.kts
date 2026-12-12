@@ -37,6 +37,8 @@ dependencies {
     implementation("org.flywaydb:flyway-database-postgresql:13.12.2")
     implementation("redis.clients:jedis:8.1.0-beta2")
     implementation("org.mindrot:jbcrypt:0.4")
+    implementation("io.insert-koin:koin-ktor:4.2.2")
+    implementation("io.insert-koin:koin-logger-slf4j:4.2.2")
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)

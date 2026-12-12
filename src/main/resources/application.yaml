@@ -12,6 +12,7 @@ ktor:
       - org.burgas.router.SecurityRouterKt.configureSecurityRouter
       - org.burgas.router.ImageRouterKt.configureImageRouter
       - org.burgas.router.FileRouterKt.configureFileRouter
+      - org.burgas.router.IdentityRouterKt.configureIdentityRouter
   postgres:
     url: '${POSTGRES_URL:jdbc:postgresql://localhost:5000/notes-tracker-db}'
     user: '${POSTGRES_USER:postgres}'

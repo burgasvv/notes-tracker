@@ -26,6 +26,8 @@ dependencies {
     implementation(ktorLibs.server.statusPages)
     implementation(ktorLibs.server.sessions)
     implementation(ktorLibs.server.auth.jwt)
+    implementation(ktorLibs.server.cors)
+    implementation(ktorLibs.server.csrf)
     implementation(libs.logback.classic)
     implementation("org.jetbrains.exposed:exposed-core:1.6.1")
     implementation("org.jetbrains.exposed:exposed-jdbc:1.6.1")

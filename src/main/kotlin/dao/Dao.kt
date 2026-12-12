@@ -1,23 +1,11 @@
 package org.burgas.dao
 
 import io.ktor.http.content.*
-import io.ktor.utils.io.jvm.javaio.*
+import io.ktor.utils.io.*
 import kotlinx.datetime.toKotlinLocalDateTime
+import kotlinx.io.readByteArray
 import org.burgas.database.*
-import org.burgas.dto.Dependency
-import org.burgas.dto.FileDependency
-import org.burgas.dto.IdentityDependency
-import org.burgas.dto.IdentityRequest
-import org.burgas.dto.IdentityResponse
-import org.burgas.dto.ImageDependency
-import org.burgas.dto.NoteDependency
-import org.burgas.dto.NoteRequest
-import org.burgas.dto.NoteResponse
-import org.burgas.dto.NotificationDependency
-import org.burgas.dto.NotificationRequest
-import org.burgas.dto.NotificationResponse
-import org.burgas.dto.Request
-import org.burgas.dto.Response
+import org.burgas.dto.*
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.statements.api.ExposedBlob
 import org.jetbrains.exposed.v1.dao.UuidEntity
@@ -57,10 +45,11 @@ class ImageEntity(id: EntityID<Uuid>) : UuidEntity(id), File, Uploader, Dependen
     var contentType by ImageTable.contentType
     var data by ImageTable.data
 
+    @OptIn(InternalAPI::class)
     override fun upload(fileItem: PartData.FileItem) {
-        this.name = fileItem.originalFileName!!
+        this.name = requireNotNull(fileItem.originalFileName) { "Original file name of image is null" }
         this.contentType = "${fileItem.contentType?.contentType}/${fileItem.contentType?.contentSubtype}"
-        this.data = ExposedBlob(fileItem.provider().toInputStream())
+        this.data = ExposedBlob(fileItem.provider().readBuffer.readByteArray())
     }
 
     override suspend fun toDependency(): ImageDependency = ImageDependency(id.value, name, contentType)
@@ -74,10 +63,11 @@ class FileEntity(id: EntityID<Uuid>) : UuidEntity(id), File, Uploader, Dependenc
     var data by FileTable.data
     var createdAt by FileTable.createdAt
 
+    @OptIn(InternalAPI::class)
     override fun upload(fileItem: PartData.FileItem) {
-        this.name = fileItem.originalFileName!!
+        this.name = requireNotNull(fileItem.originalFileName) { "Original file name of file is null" }
         this.contentType = "${fileItem.contentType?.contentType}/${fileItem.contentType?.contentSubtype}"
-        this.data = ExposedBlob(fileItem.provider().toInputStream())
+        this.data = ExposedBlob(fileItem.provider().readBuffer.readByteArray())
         this.createdAt = LocalDateTime.now().toKotlinLocalDateTime()
     }
 
@@ -151,11 +141,13 @@ class NoteEntity(id: EntityID<Uuid>) : UuidEntity(id), Dao, Creator<NoteRequest>
         request.description.takeIf { !it.isNullOrBlank() }!!.let { this.description = it }
         this.createdAt = LocalDateTime.now().toKotlinLocalDateTime()
         request.time!!.let { this.time = it }
-        request.identityId!!.let { this.identity = IdentityEntity[it] }
+        request.identityId!!.let {
+            this.identity = requireNotNull(IdentityEntity.findById(it)) { "Identity not found in note creation" }
+        }
     }
 
     override fun update(request: NoteRequest) {
-        require(this.notification == null) { "Note is already finished and notification was sent" }
+        require(this.notification == null) { "Note is already finished can't be updated and notification was sent" }
         request.title.takeIf { !it.isNullOrBlank() }?.let { this.title = it }
         request.description.takeIf { !it.isNullOrBlank() }?.let { this.description = it }
         request.time?.let { this.time = it }
@@ -182,7 +174,9 @@ class NotificationEntity(id: EntityID<Uuid>) : UuidEntity(id), Dao, Creator<Noti
     var createdAt by NotificationTable.createdAt
 
     override fun create(request: NotificationRequest) {
-        request.noteId.let { this.note = NoteEntity[it] }
+        request.noteId.let {
+            this.note = requireNotNull(NoteEntity.findById(it)) { "Note not found in notification creation" }
+        }
         request.description.takeIf { it.isNotBlank() }!!.let { this.description = it }
         this.createdAt = LocalDateTime.now().toKotlinLocalDateTime()
     }

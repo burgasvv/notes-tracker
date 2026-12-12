@@ -23,7 +23,6 @@ import org.mindrot.jbcrypt.BCrypt
 fun Application.configureSecurityRouter() {
 
     routing {
-
         route("/api/v1/security") {
 
             post("/login") {

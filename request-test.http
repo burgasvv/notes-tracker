@@ -21,10 +21,6 @@ POST /api/v1/security/logout
 Host: localhost:8000
 Origin: http://localhost:8000
 
-###
-GET /api/v1/security/authenticated
-Host: localhost:8000
-
 
 
 ### Identity Requests
@@ -36,7 +32,7 @@ GET /api/v1/identities
 Host: localhost:8000
 
 ###
-GET /api/v1/identities/by-id?identityId=3cda310e-2960-4f9f-8e1f-e96ba88d12e0
+GET /api/v1/identities/by-id?identityId=cf3ed08f-62e0-45c2-803c-ca4316311613
 Host: localhost:8000
 
 ###
@@ -57,12 +53,55 @@ Content-Type: application/json
 }
 
 ###
+POST /api/v1/identities/create
+Host: localhost:8000
+Origin: http://localhost:8000
+Content-Type: application/json
+
+{
+    "authority": "USER",
+    "email": "zagor@gmail.com",
+    "password": "zagor",
+    "phone": "+79561238565",
+    "firstname": "Загорулько",
+    "lastname": "Борис",
+    "patronymic": "Юрьевич"
+}
+
+###
 PUT /api/v1/identities/update
 Host: localhost:8000
 Origin: http://localhost:8000
 Content-Type: application/json
 
 {
-    "id": "3cda310e-2960-4f9f-8e1f-e96ba88d12e0",
+    "id": "cf3ed08f-62e0-45c2-803c-ca4316311613",
     "phone": "+79563217856"
+}
+
+###
+DELETE /api/v1/identities/delete?identityId=cf3ed08f-62e0-45c2-803c-ca4316311613
+Host: localhost:8000
+Origin: http://localhost:8000
+
+###
+PUT /api/v1/identities/change-password
+Host: localhost:8000
+Origin: http://localhost:8000
+Content-Type: application/json
+
+{
+    "id": "cf3ed08f-62e0-45c2-803c-ca4316311613",
+    "password": "burgasvv"
+}
+
+###
+PUT /api/v1/identities/change-status
+Host: localhost:8000
+Origin: http://localhost:8000
+Content-Type: application/json
+
+{
+    "id": "f9e4214a-9aeb-4c7d-94f5-75ca6e85e3a5",
+    "status": true
 }

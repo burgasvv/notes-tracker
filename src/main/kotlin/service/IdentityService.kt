@@ -92,6 +92,7 @@ class IdentityService : CacheHandler<IdentityEntity>, CollectHandler<IdentityRes
         val identityEntity = findEntity(id)
         identityEntity.image?.delete()
         identityEntity.delete()
+        handleCache(identityEntity)
     }
 
     suspend fun changePassword(identityRequest: IdentityRequest) = suspendTransaction(
@@ -99,7 +100,7 @@ class IdentityService : CacheHandler<IdentityEntity>, CollectHandler<IdentityRes
     ) {
         val identityEntity = findEntity(identityRequest.id!!)
         handleCache(identityEntity)
-        require(BCrypt.checkpw(identityRequest.password!!, identityEntity.password)) { "Passwords are matched" }
+        require(!BCrypt.checkpw(identityRequest.password!!, identityEntity.password)) { "Passwords are matched" }
 
         identityEntity.apply { this.password = BCrypt.hashpw(identityRequest.password, BCrypt.gensalt()) }
         handleIdentity(identityEntity)
@@ -111,7 +112,7 @@ class IdentityService : CacheHandler<IdentityEntity>, CollectHandler<IdentityRes
     ) {
         val identityEntity = findEntity(identityRequest.id!!)
         handleCache(identityEntity)
-        require(identityEntity.status == identityRequest.status) { "Statuses are matched" }
+        require(identityEntity.status != identityRequest.status!!) { "Statuses are matched" }
 
         identityEntity.apply { this.status = identityRequest.status }
         handleIdentity(identityEntity)

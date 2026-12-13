@@ -10,10 +10,27 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.burgas.dao.IdentityEntity
+import org.burgas.database.Authority
 import org.burgas.dto.IdentityRequest
 import org.burgas.service.IdentityService
 import org.koin.ktor.ext.inject
 import kotlin.uuid.Uuid
+
+suspend fun ApplicationCall.receiveUuidParameter(name: String = "identityId"): Uuid? {
+    val rawId = parameters[name]
+    if (rawId == null) {
+        respond(HttpStatusCode.BadRequest, "Missing $name parameter")
+        return null
+    }
+
+    val targetId = runCatching { Uuid.parse(rawId) }.getOrNull()
+    if (targetId == null) {
+        respond(HttpStatusCode.BadRequest, "Invalid UUID format")
+        return null
+    }
+
+    return targetId
+}
 
 fun Application.configureIdentityRouter() {
 
@@ -30,20 +47,19 @@ fun Application.configureIdentityRouter() {
 
             when (call.request.path()) {
 
-                "/api/v1/identities/by-id", "/api/v1/identities/delete",
-                "/api/v1/identities/upload-image", "/api/v1/identities/remove-image" -> {
+                "/api/v1/identities/by-id" -> {
 
-                    val rawId = call.parameters["identityId"]
-                    if (rawId == null) {
-                        call.respond(HttpStatusCode.BadRequest, "Missing identityId parameter")
+                    val targetId = call.receiveUuidParameter() ?: return@on
+
+                    if (currentIdentity.id.value != targetId && currentIdentity.authority != Authority.ADMIN) {
+                        call.respond(HttpStatusCode.Forbidden, "Access denied")
                         return@on
                     }
+                }
 
-                    val targetId = runCatching { Uuid.parse(rawId) }.getOrNull()
-                    if (targetId == null) {
-                        call.respond(HttpStatusCode.BadRequest, "Invalid UUID format")
-                        return@on
-                    }
+                "/api/v1/identities/delete", "/api/v1/identities/upload-image", "/api/v1/identities/remove-image" -> {
+
+                    val targetId = call.receiveUuidParameter() ?: return@on
 
                     if (currentIdentity.id.value != targetId) {
                         call.respond(HttpStatusCode.Forbidden, "Access denied")

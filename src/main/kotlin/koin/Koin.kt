@@ -4,6 +4,7 @@ import io.ktor.server.application.*
 import org.burgas.service.FileService
 import org.burgas.service.IdentityService
 import org.burgas.service.ImageService
+import org.burgas.service.NoteService
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import org.koin.ktor.plugin.Koin
@@ -14,6 +15,7 @@ fun Application.configureKoin() {
         singleOf(::ImageService)
         singleOf(::FileService)
         single { IdentityService(imageService = get<ImageService>()) }
+        single { NoteService(fileService = get<FileService>()) }
     }
 
     install(Koin) {

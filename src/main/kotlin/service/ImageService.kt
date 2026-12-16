@@ -7,12 +7,12 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import org.burgas.dao.ImageEntity
 import org.burgas.database.DatabaseConnection
-import org.burgas.service.contract.FileHandler
+import org.burgas.service.contract.PartHandler
 import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import java.sql.Connection
 import kotlin.uuid.Uuid
 
-class ImageService : FileHandler<ImageEntity> {
+class ImageService : PartHandler<ImageEntity> {
 
     override suspend fun findById(id: Uuid): ImageEntity = suspendTransaction(
         db = DatabaseConnection.postgres, readOnly = true

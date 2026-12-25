@@ -18,7 +18,7 @@ fun Application.configureImageRouter() {
 
             get("/by-id") {
                 val imageId = Uuid.parse(call.parameters["imageId"]!!)
-                val imageEntity = imageService.findById(imageId)
+                val imageEntity = imageService.findEntity(imageId)
                 call.respondBytes(
                     ContentType.parse(imageEntity.contentType),
                     HttpStatusCode.OK

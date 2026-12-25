@@ -7,14 +7,16 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import org.burgas.dao.ImageEntity
 import org.burgas.database.DatabaseConnection
+import org.burgas.service.contract.DeleteHandler
+import org.burgas.service.contract.EntityHandler
 import org.burgas.service.contract.PartHandler
 import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import java.sql.Connection
 import kotlin.uuid.Uuid
 
-class ImageService : PartHandler<ImageEntity> {
+class ImageService : EntityHandler<ImageEntity>, PartHandler<ImageEntity>, DeleteHandler {
 
-    override suspend fun findById(id: Uuid): ImageEntity = suspendTransaction(
+    override suspend fun findEntity(id: Uuid): ImageEntity = suspendTransaction(
         db = DatabaseConnection.postgres, readOnly = true
     ) { ImageEntity[id] }
 
@@ -25,7 +27,7 @@ class ImageService : PartHandler<ImageEntity> {
         ImageEntity.new { this.upload(fileItem) }
     }
 
-    override suspend fun remove(id: Uuid) = suspendTransaction(
+    override suspend fun delete(id: Uuid) = suspendTransaction(
         db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
     ) { ImageEntity[id].delete() }
 }

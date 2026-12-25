@@ -38,7 +38,7 @@ interface ResponseMapper<out R : Response> {
     suspend fun toResponse(): R
 }
 
-class ImageEntity(id: EntityID<Uuid>) : UuidEntity(id), Part, Uploader, DependencyMapper<ImageDependency> {
+class ImageEntity(id: EntityID<Uuid>) : UuidEntity(id), Dao, Part, Uploader, DependencyMapper<ImageDependency> {
     companion object : UuidEntityClass<ImageEntity>(ImageTable)
 
     var name by ImageTable.name
@@ -55,7 +55,7 @@ class ImageEntity(id: EntityID<Uuid>) : UuidEntity(id), Part, Uploader, Dependen
     override suspend fun toDependency(): ImageDependency = ImageDependency(id.value, name, contentType)
 }
 
-class FileEntity(id: EntityID<Uuid>) : UuidEntity(id), Part, Uploader, DependencyMapper<FileDependency> {
+class FileEntity(id: EntityID<Uuid>) : UuidEntity(id), Dao, Part, Uploader, DependencyMapper<FileDependency> {
     companion object : UuidEntityClass<FileEntity>(FileTable)
 
     var name by FileTable.name

@@ -16,9 +16,8 @@ import org.mindrot.jbcrypt.BCrypt
 import java.sql.Connection
 import kotlin.uuid.Uuid
 
-class IdentityService : CacheHandler<IdentityEntity>, CollectHandler<IdentityResponse>,
-    FindHandler<IdentityEntity, IdentityResponse>, CreateHandler<IdentityRequest, IdentityResponse>,
-    UpdateHandler<IdentityRequest, IdentityResponse>, DeleteHandler, ImageHandler {
+class IdentityService : CacheHandler<IdentityEntity>, CrudHandler<IdentityEntity, IdentityRequest, IdentityResponse>,
+    ImageHandler {
 
     private val redis = DatabaseConnection.redis
     private val imageService: ImageService

@@ -16,8 +16,7 @@ import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import java.sql.Connection
 import kotlin.uuid.Uuid
 
-class NoteService : CacheHandler<NoteEntity>, CollectHandler<NoteResponse>, FindHandler<NoteEntity, NoteResponse>,
-    CreateHandler<NoteRequest, NoteResponse>, UpdateHandler<NoteRequest, NoteResponse>, DeleteHandler, FileHandler {
+class NoteService : CacheHandler<NoteEntity>, CrudHandler<NoteEntity, NoteRequest, NoteResponse>, FileHandler {
 
     private val redis = DatabaseConnection.redis
     private val fileService: FileService

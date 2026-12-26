@@ -40,12 +40,6 @@ class NoteService(
             .map { it.toResponse() }
     }
 
-    override suspend fun findEntity(id: Uuid): NoteEntity = suspendTransaction(
-        db = DatabaseConnection.postgres, readOnly = true
-    ) {
-        loadNote(id)
-    }
-
     override suspend fun findById(id: Uuid): NoteResponse {
         val noteKey = RedisKeys.NOTE_KEY.format(id)
         if (redis.exists(noteKey)) {

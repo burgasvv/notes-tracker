@@ -8,7 +8,8 @@ import org.burgas.dto.NoteResponse
 import org.burgas.redis.CacheHandler
 import org.burgas.redis.RedisKeys
 import org.burgas.serialization.appJson
-import org.burgas.service.contract.*
+import org.burgas.service.contract.CrudOps
+import org.burgas.service.contract.FileOps
 import org.jetbrains.exposed.v1.dao.load
 import org.jetbrains.exposed.v1.dao.with
 import org.jetbrains.exposed.v1.jdbc.SizedCollection
@@ -21,6 +22,9 @@ class NoteService(
 ) : CacheHandler<NoteResponse>, CrudOps<NoteEntity, NoteRequest, NoteResponse>, FileOps {
 
     private val redis = DatabaseConnection.redis
+
+    private fun loadNote(id: Uuid): NoteEntity =
+        NoteEntity[id].load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
 
     override suspend fun handleCache(response: NoteResponse) {
         val noteKey = RedisKeys.NOTE_KEY.format(response.id)
@@ -39,7 +43,7 @@ class NoteService(
     override suspend fun findEntity(id: Uuid): NoteEntity = suspendTransaction(
         db = DatabaseConnection.postgres, readOnly = true
     ) {
-        NoteEntity[id].load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
+        loadNote(id)
     }
 
     override suspend fun findById(id: Uuid): NoteResponse {
@@ -50,8 +54,7 @@ class NoteService(
         val noteResponse = suspendTransaction(
             db = DatabaseConnection.postgres, readOnly = true
         ) {
-            NoteEntity[id].load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
-                .toResponse()
+            loadNote(id).toResponse()
         }
         redis.set(noteKey, appJson.encodeToString(noteResponse))
         return noteResponse
@@ -85,7 +88,7 @@ class NoteService(
         val noteResponse = suspendTransaction(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
-            val entity = findEntity(id)
+            val entity = loadNote(id)
             val response = entity.toResponse()
             entity.files.forEach { it.delete() }
             entity.delete()
@@ -98,7 +101,7 @@ class NoteService(
         val noteResponse = suspendTransaction(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
-            val entity = NoteEntity[entityId].load(NoteEntity::identity, NoteEntity::files)
+            val entity = loadNote(entityId)
             entity.files = SizedCollection(entity.files + fileService.upload(multiPartData))
             entity.toResponse()
         }
@@ -109,7 +112,7 @@ class NoteService(
         val noteResponse = suspendTransaction(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
-            val entity = NoteEntity[entityId].load(NoteEntity::identity, NoteEntity::files)
+            val entity = loadNote(entityId)
             val toRemove = entity.files.filter { it.id.value == fileId }
             entity.files = SizedCollection(entity.files.filterNot { it.id.value == fileId })
             toRemove.forEach { it.delete() }

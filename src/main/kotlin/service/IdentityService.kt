@@ -8,7 +8,8 @@ import org.burgas.dto.IdentityResponse
 import org.burgas.redis.CacheHandler
 import org.burgas.redis.RedisKeys
 import org.burgas.serialization.appJson
-import org.burgas.service.contract.*
+import org.burgas.service.contract.CrudOps
+import org.burgas.service.contract.ImageOps
 import org.jetbrains.exposed.v1.dao.load
 import org.jetbrains.exposed.v1.dao.with
 import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
@@ -21,6 +22,9 @@ class IdentityService(
 ) : CacheHandler<IdentityResponse>, CrudOps<IdentityEntity, IdentityRequest, IdentityResponse>, ImageOps {
 
     private val redis = DatabaseConnection.redis
+
+    private fun loadIdentity(id: Uuid): IdentityEntity =
+        IdentityEntity[id].load(IdentityEntity::image, IdentityEntity::notes)
 
     override suspend fun handleCache(response: IdentityResponse) {
         val identityKey = RedisKeys.IDENTITY_KEY.format(response.id)
@@ -40,7 +44,7 @@ class IdentityService(
     override suspend fun findEntity(id: Uuid): IdentityEntity = suspendTransaction(
         db = DatabaseConnection.postgres, readOnly = true
     ) {
-        IdentityEntity[id].load(IdentityEntity::image, IdentityEntity::notes)
+        loadIdentity(id)
     }
 
     override suspend fun findById(id: Uuid): IdentityResponse {
@@ -51,7 +55,7 @@ class IdentityService(
         val identityResponse = suspendTransaction(
             db = DatabaseConnection.postgres, readOnly = true
         ) {
-            IdentityEntity[id].load(IdentityEntity::image, IdentityEntity::notes).toResponse()
+            loadIdentity(id).toResponse()
         }
         redis.set(identityKey, appJson.encodeToString(identityResponse))
         return identityResponse
@@ -81,7 +85,7 @@ class IdentityService(
         val identityResponse = suspendTransaction(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
-            val entity = findEntity(id)
+            val entity = loadIdentity(id)
             val response = entity.toResponse()
             entity.image?.delete()
             entity.delete()
@@ -94,7 +98,7 @@ class IdentityService(
         val identityResponse = suspendTransaction(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
-            val entity = IdentityEntity[identityRequest.id!!].load(IdentityEntity::notes)
+            val entity = loadIdentity(identityRequest.id!!)
             require(!BCrypt.checkpw(identityRequest.password!!, entity.password)) { "Passwords are matched" }
             entity.apply { this.password = BCrypt.hashpw(identityRequest.password, BCrypt.gensalt()) }
             entity.toResponse()
@@ -106,7 +110,7 @@ class IdentityService(
         val identityResponse = suspendTransaction(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
-            val entity = IdentityEntity[identityRequest.id!!].load(IdentityEntity::notes)
+            val entity = loadIdentity(identityRequest.id!!)
             require(entity.status != identityRequest.status!!) { "Statuses are matched" }
             entity.apply { this.status = identityRequest.status }
             entity.toResponse()
@@ -118,7 +122,7 @@ class IdentityService(
         val identityResponse = suspendTransaction(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
-            val entity = IdentityEntity[entityId].load(IdentityEntity::image, IdentityEntity::notes)
+            val entity = loadIdentity(entityId)
             require(entity.image == null) { "Identity image already exists" }
             entity.apply { this.image = imageService.upload(multiPartData) }
             entity.toResponse()
@@ -130,7 +134,7 @@ class IdentityService(
         val identityResponse = suspendTransaction(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
-            val entity = IdentityEntity[entityId].load(IdentityEntity::image, IdentityEntity::notes)
+            val entity = loadIdentity(entityId)
             val oldImage = entity.image
             entity.image = null
             oldImage?.delete()

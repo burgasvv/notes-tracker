@@ -16,21 +16,17 @@ import org.mindrot.jbcrypt.BCrypt
 import java.sql.Connection
 import kotlin.uuid.Uuid
 
-class IdentityService : CacheHandler<IdentityEntity>, CrudOps<IdentityEntity, IdentityRequest, IdentityResponse>,
-    ImageOps {
+class IdentityService(
+    private val imageService: ImageService
+) : CacheHandler<IdentityResponse>, CrudOps<IdentityEntity, IdentityRequest, IdentityResponse>, ImageOps {
 
     private val redis = DatabaseConnection.redis
-    private val imageService: ImageService
 
-    constructor(imageService: ImageService) {
-        this.imageService = imageService
-    }
-
-    override suspend fun handleCache(dao: IdentityEntity) {
-        val identityKey = RedisKeys.IDENTITY_KEY.format(dao.id.value)
+    override suspend fun handleCache(response: IdentityResponse) {
+        val identityKey = RedisKeys.IDENTITY_KEY.format(response.id)
         redis.del(identityKey)
-        dao.notes.forEach {
-            val noteKey = RedisKeys.NOTE_KEY.format(it.id.value)
+        response.notes?.forEach {
+            val noteKey = RedisKeys.NOTE_KEY.format(it.id)
             redis.del(noteKey)
         }
     }
@@ -47,86 +43,99 @@ class IdentityService : CacheHandler<IdentityEntity>, CrudOps<IdentityEntity, Id
         IdentityEntity[id].load(IdentityEntity::image, IdentityEntity::notes)
     }
 
-    override suspend fun findById(id: Uuid): IdentityResponse = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
+    override suspend fun findById(id: Uuid): IdentityResponse {
         val identityKey = RedisKeys.IDENTITY_KEY.format(id)
         if (redis.exists(identityKey)) {
-            appJson.decodeFromString<IdentityResponse>(redis[identityKey])
-        } else {
-            val identityResponse = findEntity(id).toResponse()
-            redis.set(identityKey, appJson.encodeToString(identityResponse))
-            identityResponse
+            return appJson.decodeFromString<IdentityResponse>(redis[identityKey])
         }
+        val identityResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, readOnly = true
+        ) {
+            IdentityEntity[id].load(IdentityEntity::image, IdentityEntity::notes).toResponse()
+        }
+        redis.set(identityKey, appJson.encodeToString(identityResponse))
+        return identityResponse
     }
 
     override suspend fun create(request: IdentityRequest): IdentityResponse = suspendTransaction(
         db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
     ) {
-        val identityEntity = IdentityEntity.new { this.create(request) }
+        IdentityEntity.new { this.create(request) }
             .load(IdentityEntity::image, IdentityEntity::notes)
-        handleCache(identityEntity)
-        identityEntity.toResponse()
+            .toResponse()
     }
 
-    override suspend fun update(request: IdentityRequest): IdentityResponse = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
-        val identityEntity = IdentityEntity.findByIdAndUpdate(request.id!!) { it.update(request) }!!
-            .load(IdentityEntity::image, IdentityEntity::notes)
-        handleCache(identityEntity)
-        identityEntity.toResponse()
+    override suspend fun update(request: IdentityRequest): IdentityResponse {
+        val identityResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val entity = IdentityEntity.findByIdAndUpdate(request.id!!) { it.update(request) }!!
+                .load(IdentityEntity::image, IdentityEntity::notes)
+            entity.toResponse()
+        }
+        handleCache(identityResponse)
+        return identityResponse
     }
 
-    override suspend fun delete(id: Uuid) = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
-        val identityEntity = findEntity(id)
-        identityEntity.image?.delete()
-        identityEntity.delete()
-        handleCache(identityEntity)
+    override suspend fun delete(id: Uuid) {
+        val identityResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val entity = findEntity(id)
+            val response = entity.toResponse()
+            entity.image?.delete()
+            entity.delete()
+            response
+        }
+        handleCache(identityResponse)
     }
 
-    suspend fun changePassword(identityRequest: IdentityRequest) = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
-        val identityEntity = findEntity(identityRequest.id!!)
-        handleCache(identityEntity)
-        require(!BCrypt.checkpw(identityRequest.password!!, identityEntity.password)) { "Passwords are matched" }
-
-        identityEntity.apply { this.password = BCrypt.hashpw(identityRequest.password, BCrypt.gensalt()) }
-        return@suspendTransaction
+    suspend fun changePassword(identityRequest: IdentityRequest) {
+        val identityResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val entity = IdentityEntity[identityRequest.id!!].load(IdentityEntity::notes)
+            require(!BCrypt.checkpw(identityRequest.password!!, entity.password)) { "Passwords are matched" }
+            entity.apply { this.password = BCrypt.hashpw(identityRequest.password, BCrypt.gensalt()) }
+            entity.toResponse()
+        }
+        handleCache(identityResponse)
     }
 
-    suspend fun changeStatus(identityRequest: IdentityRequest) = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
-        val identityEntity = findEntity(identityRequest.id!!)
-        handleCache(identityEntity)
-        require(identityEntity.status != identityRequest.status!!) { "Statuses are matched" }
-
-        identityEntity.apply { this.status = identityRequest.status }
-        return@suspendTransaction
+    suspend fun changeStatus(identityRequest: IdentityRequest) {
+        val identityResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val entity = IdentityEntity[identityRequest.id!!].load(IdentityEntity::notes)
+            require(entity.status != identityRequest.status!!) { "Statuses are matched" }
+            entity.apply { this.status = identityRequest.status }
+            entity.toResponse()
+        }
+        handleCache(identityResponse)
     }
 
-    override suspend fun uploadImage(entityId: Uuid, multiPartData: MultiPartData) = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
-        val identityEntity = findEntity(entityId)
-        handleCache(identityEntity)
-
-        require(identityEntity.image == null) { "Identity image already exists" }
-        identityEntity.apply { this.image = imageService.upload(multiPartData) }
-        return@suspendTransaction
+    override suspend fun uploadImage(entityId: Uuid, multiPartData: MultiPartData) {
+        val identityResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val entity = IdentityEntity[entityId].load(IdentityEntity::image, IdentityEntity::notes)
+            require(entity.image == null) { "Identity image already exists" }
+            entity.apply { this.image = imageService.upload(multiPartData) }
+            entity.toResponse()
+        }
+        handleCache(identityResponse)
     }
 
-    override suspend fun removeImage(entityId: Uuid) = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
-        val identityEntity = findEntity(entityId)
-        handleCache(identityEntity)
-
-        identityEntity.image?.delete()
-        return@suspendTransaction
+    override suspend fun removeImage(entityId: Uuid) {
+        val identityResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val entity = IdentityEntity[entityId].load(IdentityEntity::image, IdentityEntity::notes)
+            val oldImage = entity.image
+            entity.image = null
+            oldImage?.delete()
+            entity.toResponse()
+        }
+        handleCache(identityResponse)
     }
 }

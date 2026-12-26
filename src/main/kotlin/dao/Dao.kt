@@ -154,13 +154,27 @@ class NoteEntity(id: EntityID<Uuid>) : UuidEntity(id), Dao, Creator<NoteRequest>
     }
 
     override suspend fun toDependency(): NoteDependency {
-        return NoteDependency(id.value, title, description, createdAt, time, image?.toDependency())
+        return NoteDependency(
+            id.value,
+            title,
+            description,
+            createdAt,
+            time,
+            image?.toDependency(),
+            files.map { it.toDependency() })
     }
 
     override suspend fun toResponse(): NoteResponse {
         return NoteResponse(
-            id.value, title, description, createdAt, time,
-            image?.toDependency(), files.map { it.toDependency() }, notification?.toDependency()
+            id.value,
+            title,
+            description,
+            createdAt,
+            time,
+            image?.toDependency(),
+            files.map { it.toDependency() },
+            identity.toDependency(),
+            notification?.toDependency()
         )
     }
 }

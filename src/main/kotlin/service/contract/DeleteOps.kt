@@ -2,7 +2,7 @@ package org.burgas.service.contract
 
 import kotlin.uuid.Uuid
 
-interface DeleteHandler {
+interface DeleteOps {
 
     suspend fun delete(id: Uuid)
 }

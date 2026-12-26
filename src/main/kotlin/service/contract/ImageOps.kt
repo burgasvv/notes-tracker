@@ -3,7 +3,7 @@ package org.burgas.service.contract
 import io.ktor.http.content.MultiPartData
 import kotlin.uuid.Uuid
 
-interface ImageHandler {
+interface ImageOps {
 
     suspend fun uploadImage(entityId: Uuid, multiPartData: MultiPartData)
 

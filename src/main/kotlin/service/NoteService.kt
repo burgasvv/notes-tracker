@@ -16,7 +16,7 @@ import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import java.sql.Connection
 import kotlin.uuid.Uuid
 
-class NoteService : CacheHandler<NoteEntity>, CrudHandler<NoteEntity, NoteRequest, NoteResponse>, FileHandler {
+class NoteService : CacheHandler<NoteEntity>, CrudOps<NoteEntity, NoteRequest, NoteResponse>, FileOps {
 
     private val redis = DatabaseConnection.redis
     private val fileService: FileService
@@ -58,20 +58,13 @@ class NoteService : CacheHandler<NoteEntity>, CrudHandler<NoteEntity, NoteReques
         }
     }
 
-    private suspend fun handleNote(noteEntity: NoteEntity): NoteResponse {
-        val noteKey = RedisKeys.NOTE_KEY.format(noteEntity.id.value)
-        val noteResponse = noteEntity.toResponse()
-        redis.set(noteKey, appJson.encodeToString(noteResponse))
-        return noteResponse
-    }
-
     override suspend fun create(request: NoteRequest): NoteResponse = suspendTransaction(
         db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
     ) {
         val noteEntity = NoteEntity.new { this.create(request) }
             .load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
         handleCache(noteEntity)
-        handleNote(noteEntity)
+        noteEntity.toResponse()
     }
 
     override suspend fun update(request: NoteRequest): NoteResponse = suspendTransaction(
@@ -80,7 +73,7 @@ class NoteService : CacheHandler<NoteEntity>, CrudHandler<NoteEntity, NoteReques
         val noteEntity = NoteEntity.findByIdAndUpdate(request.id!!) { it.update(request) }!!
             .load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
         handleCache(noteEntity)
-        handleNote(noteEntity)
+        noteEntity.toResponse()
     }
 
     override suspend fun delete(id: Uuid) = suspendTransaction(
@@ -98,7 +91,6 @@ class NoteService : CacheHandler<NoteEntity>, CrudHandler<NoteEntity, NoteReques
         val noteEntity = findEntity(entityId)
         handleCache(noteEntity)
         noteEntity.files = SizedCollection(noteEntity.files + fileService.upload(multiPartData))
-        handleNote(noteEntity)
         return@suspendTransaction
     }
 
@@ -108,7 +100,6 @@ class NoteService : CacheHandler<NoteEntity>, CrudHandler<NoteEntity, NoteReques
         val noteEntity = findEntity(entityId)
         handleCache(noteEntity)
         noteEntity.files.filter { it.id.value == fileId }.forEach { it.delete() }
-        handleNote(noteEntity)
         return@suspendTransaction
     }
 }

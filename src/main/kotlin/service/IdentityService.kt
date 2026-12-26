@@ -41,12 +41,6 @@ class IdentityService(
         IdentityEntity.all().with(IdentityEntity::image, IdentityEntity::notes).map { it.toResponse() }
     }
 
-    override suspend fun findEntity(id: Uuid): IdentityEntity = suspendTransaction(
-        db = DatabaseConnection.postgres, readOnly = true
-    ) {
-        loadIdentity(id)
-    }
-
     override suspend fun findById(id: Uuid): IdentityResponse {
         val identityKey = RedisKeys.IDENTITY_KEY.format(id)
         if (redis.exists(identityKey)) {

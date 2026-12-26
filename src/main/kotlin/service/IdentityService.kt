@@ -16,8 +16,8 @@ import org.mindrot.jbcrypt.BCrypt
 import java.sql.Connection
 import kotlin.uuid.Uuid
 
-class IdentityService : CacheHandler<IdentityEntity>, CrudHandler<IdentityEntity, IdentityRequest, IdentityResponse>,
-    ImageHandler {
+class IdentityService : CacheHandler<IdentityEntity>, CrudOps<IdentityEntity, IdentityRequest, IdentityResponse>,
+    ImageOps {
 
     private val redis = DatabaseConnection.redis
     private val imageService: ImageService
@@ -66,7 +66,7 @@ class IdentityService : CacheHandler<IdentityEntity>, CrudHandler<IdentityEntity
         val identityEntity = IdentityEntity.new { this.create(request) }
             .load(IdentityEntity::image, IdentityEntity::notes)
         handleCache(identityEntity)
-        handleIdentity(identityEntity)
+        identityEntity.toResponse()
     }
 
     override suspend fun update(request: IdentityRequest): IdentityResponse = suspendTransaction(
@@ -75,14 +75,7 @@ class IdentityService : CacheHandler<IdentityEntity>, CrudHandler<IdentityEntity
         val identityEntity = IdentityEntity.findByIdAndUpdate(request.id!!) { it.update(request) }!!
             .load(IdentityEntity::image, IdentityEntity::notes)
         handleCache(identityEntity)
-        handleIdentity(identityEntity)
-    }
-
-    private suspend fun handleIdentity(identityEntity: IdentityEntity): IdentityResponse {
-        val identityKey = RedisKeys.IDENTITY_KEY.format(identityEntity.id.value)
-        val identityResponse = identityEntity.toResponse()
-        redis.set(identityKey, appJson.encodeToString(identityResponse))
-        return identityResponse
+        identityEntity.toResponse()
     }
 
     override suspend fun delete(id: Uuid) = suspendTransaction(
@@ -102,7 +95,6 @@ class IdentityService : CacheHandler<IdentityEntity>, CrudHandler<IdentityEntity
         require(!BCrypt.checkpw(identityRequest.password!!, identityEntity.password)) { "Passwords are matched" }
 
         identityEntity.apply { this.password = BCrypt.hashpw(identityRequest.password, BCrypt.gensalt()) }
-        handleIdentity(identityEntity)
         return@suspendTransaction
     }
 
@@ -114,7 +106,6 @@ class IdentityService : CacheHandler<IdentityEntity>, CrudHandler<IdentityEntity
         require(identityEntity.status != identityRequest.status!!) { "Statuses are matched" }
 
         identityEntity.apply { this.status = identityRequest.status }
-        handleIdentity(identityEntity)
         return@suspendTransaction
     }
 
@@ -126,7 +117,6 @@ class IdentityService : CacheHandler<IdentityEntity>, CrudHandler<IdentityEntity
 
         require(identityEntity.image == null) { "Identity image already exists" }
         identityEntity.apply { this.image = imageService.upload(multiPartData) }
-        handleIdentity(identityEntity)
         return@suspendTransaction
     }
 
@@ -137,7 +127,6 @@ class IdentityService : CacheHandler<IdentityEntity>, CrudHandler<IdentityEntity
         handleCache(identityEntity)
 
         identityEntity.image?.delete()
-        handleIdentity(identityEntity)
         return@suspendTransaction
     }
 }

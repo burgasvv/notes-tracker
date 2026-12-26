@@ -7,14 +7,14 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import org.burgas.dao.FileEntity
 import org.burgas.database.DatabaseConnection
-import org.burgas.service.contract.DeleteHandler
-import org.burgas.service.contract.EntityHandler
-import org.burgas.service.contract.PartHandler
+import org.burgas.service.contract.DeleteOps
+import org.burgas.service.contract.EntityOps
+import org.burgas.service.contract.PartOps
 import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import java.sql.Connection
 import kotlin.uuid.Uuid
 
-class FileService : EntityHandler<FileEntity>,  PartHandler<FileEntity>, DeleteHandler {
+class FileService : EntityOps<FileEntity>,  PartOps<FileEntity>, DeleteOps {
 
     override suspend fun findEntity(id: Uuid): FileEntity = suspendTransaction(
         db = DatabaseConnection.postgres, readOnly = true

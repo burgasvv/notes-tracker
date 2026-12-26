@@ -1,8 +1,8 @@
 package org.burgas.redis
 
-import org.burgas.dao.Dao
+import org.burgas.dto.Response
 
-interface CacheHandler<in D : Dao> {
+interface CacheHandler<in R : Response> {
 
-    suspend fun handleCache(dao: D)
+    suspend fun handleCache(response: R)
 }

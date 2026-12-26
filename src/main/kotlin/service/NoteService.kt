@@ -8,7 +8,8 @@ import org.burgas.dto.NoteResponse
 import org.burgas.redis.CacheHandler
 import org.burgas.redis.RedisKeys
 import org.burgas.serialization.appJson
-import org.burgas.service.contract.*
+import org.burgas.service.contract.CrudOps
+import org.burgas.service.contract.FileOps
 import org.jetbrains.exposed.v1.dao.load
 import org.jetbrains.exposed.v1.dao.with
 import org.jetbrains.exposed.v1.jdbc.SizedCollection
@@ -16,19 +17,19 @@ import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import java.sql.Connection
 import kotlin.uuid.Uuid
 
-class NoteService : CacheHandler<NoteEntity>, CrudOps<NoteEntity, NoteRequest, NoteResponse>, FileOps {
+class NoteService(
+    private val fileService: FileService
+) : CacheHandler<NoteResponse>, CrudOps<NoteEntity, NoteRequest, NoteResponse>, FileOps {
 
     private val redis = DatabaseConnection.redis
-    private val fileService: FileService
 
-    constructor(fileService: FileService) {
-        this.fileService = fileService
-    }
+    private fun loadNote(id: Uuid): NoteEntity =
+        NoteEntity[id].load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
 
-    override suspend fun handleCache(dao: NoteEntity) {
-        val noteKey = RedisKeys.NOTE_KEY.format(dao.id.value)
+    override suspend fun handleCache(response: NoteResponse) {
+        val noteKey = RedisKeys.NOTE_KEY.format(response.id)
         redis.del(noteKey)
-        val identityKey = RedisKeys.IDENTITY_KEY.format(dao.identity.id.value)
+        val identityKey = RedisKeys.IDENTITY_KEY.format(response.identity.id)
         redis.del(identityKey)
     }
 
@@ -42,64 +43,81 @@ class NoteService : CacheHandler<NoteEntity>, CrudOps<NoteEntity, NoteRequest, N
     override suspend fun findEntity(id: Uuid): NoteEntity = suspendTransaction(
         db = DatabaseConnection.postgres, readOnly = true
     ) {
-        NoteEntity[id].load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
+        loadNote(id)
     }
 
-    override suspend fun findById(id: Uuid): NoteResponse = suspendTransaction(
-        db = DatabaseConnection.postgres, readOnly = true
-    ) {
+    override suspend fun findById(id: Uuid): NoteResponse {
         val noteKey = RedisKeys.NOTE_KEY.format(id)
         if (redis.exists(noteKey)) {
-            appJson.decodeFromString<NoteResponse>(redis[noteKey])
-        } else {
-            val noteResponse = findEntity(id).toResponse()
-            redis.set(noteKey, appJson.encodeToString(noteResponse))
-            noteResponse
+            return appJson.decodeFromString<NoteResponse>(redis[noteKey])
         }
+        val noteResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, readOnly = true
+        ) {
+            loadNote(id).toResponse()
+        }
+        redis.set(noteKey, appJson.encodeToString(noteResponse))
+        return noteResponse
     }
 
-    override suspend fun create(request: NoteRequest): NoteResponse = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
-        val noteEntity = NoteEntity.new { this.create(request) }
-            .load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
-        handleCache(noteEntity)
-        noteEntity.toResponse()
+    override suspend fun create(request: NoteRequest): NoteResponse {
+        val noteResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val entity = NoteEntity.new { this.create(request) }
+                .load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
+            entity.toResponse()
+        }
+        handleCache(noteResponse)
+        return noteResponse
     }
 
-    override suspend fun update(request: NoteRequest): NoteResponse = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
-        val noteEntity = NoteEntity.findByIdAndUpdate(request.id!!) { it.update(request) }!!
-            .load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
-        handleCache(noteEntity)
-        noteEntity.toResponse()
+    override suspend fun update(request: NoteRequest): NoteResponse {
+        val noteResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val entity = NoteEntity.findByIdAndUpdate(request.id!!) { it.update(request) }!!
+                .load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
+            entity.toResponse()
+        }
+        handleCache(noteResponse)
+        return noteResponse
     }
 
-    override suspend fun delete(id: Uuid) = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
-        val noteEntity = findEntity(id)
-        noteEntity.files.forEach { it.delete() }
-        noteEntity.delete()
-        handleCache(noteEntity)
+    override suspend fun delete(id: Uuid) {
+        val noteResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val entity = loadNote(id)
+            val response = entity.toResponse()
+            entity.files.forEach { it.delete() }
+            entity.delete()
+            response
+        }
+        handleCache(noteResponse)
     }
 
-    override suspend fun uploadFile(entityId: Uuid, multiPartData: MultiPartData) = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
-        val noteEntity = findEntity(entityId)
-        handleCache(noteEntity)
-        noteEntity.files = SizedCollection(noteEntity.files + fileService.upload(multiPartData))
-        return@suspendTransaction
+    override suspend fun uploadFile(entityId: Uuid, multiPartData: MultiPartData) {
+        val noteResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val entity = loadNote(entityId)
+            entity.files = SizedCollection(entity.files + fileService.upload(multiPartData))
+            entity.toResponse()
+        }
+        handleCache(noteResponse)
     }
 
-    override suspend fun removeFile(entityId: Uuid, fileId: Uuid) = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
-        val noteEntity = findEntity(entityId)
-        handleCache(noteEntity)
-        noteEntity.files.filter { it.id.value == fileId }.forEach { it.delete() }
-        return@suspendTransaction
+    override suspend fun removeFile(entityId: Uuid, fileId: Uuid) {
+        val noteResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val entity = loadNote(entityId)
+            val toRemove = entity.files.filter { it.id.value == fileId }
+            entity.files = SizedCollection(entity.files.filterNot { it.id.value == fileId })
+            toRemove.forEach { it.delete() }
+            entity.toResponse()
+        }
+        handleCache(noteResponse)
     }
 }

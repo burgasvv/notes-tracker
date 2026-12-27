@@ -17,6 +17,7 @@ val appJson = Json {
     prettyPrint = true
     useArrayPolymorphism = true
     useAlternativeNames = true
+    ignoreUnknownKeys = true
 }
 
 fun Application.configureSerialization() {

@@ -14,9 +14,11 @@ import kotlin.uuid.Uuid
 class NotificationService : CollectOps<NotificationResponse>, EntityOps<NotificationEntity>,
     ReadOps<NotificationResponse>, CreateOps<NotificationRequest, NotificationResponse>, DeleteOps {
 
-    suspend fun isIdentityOwner(notificationId: Uuid, identityId: Uuid): Boolean {
+    suspend fun isIdentityOwner(notificationId: Uuid, identityId: Uuid): Boolean = suspendTransaction(
+        db = DatabaseConnection.postgres, readOnly = true
+    ) {
         val notificationEntity = findEntity(notificationId)
-        return notificationEntity.note.identity.id.value == identityId
+        notificationEntity.note.identity.id.value == identityId
     }
 
     override suspend fun findAll(): List<NotificationResponse> = suspendTransaction(

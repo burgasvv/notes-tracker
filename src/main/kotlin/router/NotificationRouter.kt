@@ -13,16 +13,16 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import org.burgas.broadcaster.NotificationBroadcaster
 import org.burgas.dao.IdentityEntity
+import org.burgas.database.DatabaseConnection
 import org.burgas.serialization.appJson
-import org.burgas.service.IdentityService
 import org.burgas.service.NotificationService
+import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import org.koin.ktor.ext.inject
 import kotlin.uuid.Uuid
 
 fun Application.configureNotificationRouter() {
 
     val notificationService by inject<NotificationService>()
-    val identityService by inject<IdentityService>()
     val broadcaster by inject<NotificationBroadcaster>()
 
     val notificationAuthorizationInterceptor = createRouteScopedPlugin("notificationAuthorizationInterceptor") {
@@ -87,8 +87,12 @@ fun Application.configureNotificationRouter() {
                 webSocket("/ws/by-identity") {
                     val identityId = Uuid.parse(call.parameters["identityId"]!!)
 
-                    identityService.findById(identityId).notifications?.forEach {
-                        send(Frame.Text(appJson.encodeToString(it)))
+                    suspendTransaction(db = DatabaseConnection.postgres, readOnly = true) {
+                        (IdentityEntity.findById(identityId)
+                            ?: throw IllegalArgumentException("Identity not found in websocket"))
+                            .notes.map { it.notification?.toResponse() }.forEach {
+                                send(Frame.Text(appJson.encodeToString(it)))
+                            }
                     }
 
                     val job = launch {

@@ -113,6 +113,14 @@ Content-Type: application/json
 
 
 ###
+GET /api/v1/notes
+Host: localhost:8000
+
+###
+GET /api/v1/notes/by-id?noteId=584e7dd1-8d2b-479d-97e0-bdfdd689ff39
+Host: localhost:8000
+
+###
 POST /api/v1/notes/create
 Host: localhost:8000
 Origin: http://localhost:8000
@@ -124,3 +132,17 @@ Content-Type: application/json
     "time": "2026-12-27T15:20:00",
     "identityId": "cf3ed08f-62e0-45c2-803c-ca4316311613"
 }
+
+
+
+### Notification Requests
+
+
+
+###
+GET /api/v1/notifications
+Host: localhost:8000
+
+###
+GET /api/v1/notifications/by-id?notificationId=102dc790-8084-4034-80a0-619788a95a25
+Host: localhost:8000

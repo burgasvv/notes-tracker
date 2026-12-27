@@ -48,9 +48,11 @@ class NoteService(
         redis.del(identityKey)
     }
 
-    suspend fun isIdentityOwner(noteId: Uuid, identityId: Uuid): Boolean {
+    suspend fun isIdentityOwner(noteId: Uuid, identityId: Uuid): Boolean = suspendTransaction(
+        db = DatabaseConnection.postgres, readOnly = true
+    ) {
         val findEntity = findEntity(noteId)
-        return findEntity.identity.id.value == identityId
+        findEntity.identity.id.value == identityId
     }
 
     override suspend fun findEntity(id: Uuid): NoteEntity =

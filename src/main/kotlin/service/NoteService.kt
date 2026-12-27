@@ -23,15 +23,15 @@ class NoteService(
 
     private val redis = DatabaseConnection.redis
 
-    private fun loadNote(id: Uuid): NoteEntity =
-        NoteEntity[id].load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
-
     override suspend fun handleCache(response: NoteResponse) {
         val noteKey = RedisKeys.NOTE_KEY.format(response.id)
         redis.del(noteKey)
         val identityKey = RedisKeys.IDENTITY_KEY.format(response.identity.id)
         redis.del(identityKey)
     }
+
+    override suspend fun findEntity(id: Uuid): NoteEntity =
+        NoteEntity[id].load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
 
     override suspend fun findAll(): List<NoteResponse> = suspendTransaction(
         db = DatabaseConnection.postgres, readOnly = true
@@ -48,7 +48,7 @@ class NoteService(
         val noteResponse = suspendTransaction(
             db = DatabaseConnection.postgres, readOnly = true
         ) {
-            loadNote(id).toResponse()
+            findEntity(id).toResponse()
         }
         redis.set(noteKey, appJson.encodeToString(noteResponse))
         return noteResponse
@@ -82,7 +82,7 @@ class NoteService(
         val noteResponse = suspendTransaction(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
-            val entity = loadNote(id)
+            val entity = findEntity(id)
             val response = entity.toResponse()
             entity.files.forEach { it.delete() }
             entity.delete()
@@ -95,7 +95,7 @@ class NoteService(
         val noteResponse = suspendTransaction(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
-            val entity = loadNote(entityId)
+            val entity = findEntity(entityId)
             entity.files = SizedCollection(entity.files + fileService.upload(multiPartData))
             entity.toResponse()
         }
@@ -106,7 +106,7 @@ class NoteService(
         val noteResponse = suspendTransaction(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
-            val entity = loadNote(entityId)
+            val entity = findEntity(entityId)
             val toRemove = entity.files.filter { it.id.value == fileId }
             entity.files = SizedCollection(entity.files.filterNot { it.id.value == fileId })
             toRemove.forEach { it.delete() }

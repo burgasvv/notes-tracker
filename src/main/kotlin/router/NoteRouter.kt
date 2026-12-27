@@ -10,6 +10,7 @@ import org.burgas.dao.IdentityEntity
 import org.burgas.dto.NoteRequest
 import org.burgas.service.NoteService
 import org.koin.ktor.ext.inject
+import kotlin.uuid.Uuid
 
 fun Application.configureNoteRouter() {
 
@@ -25,8 +26,7 @@ fun Application.configureNoteRouter() {
 
                 "/api/v1/notes/by-id", "/api/v1/notes/delete", "/api/v1/notes/upload-file", "/api/v1/notes/remove-file" -> {
 
-                    val noteId = call.receiveUuidParameter("noteId")
-                        ?: throw IllegalArgumentException("noteId is null")
+                    val noteId = Uuid.parse(call.parameters["noteId"] ?: throw IllegalArgumentException("noteId is null"))
 
                     require(noteService.isIdentityOwner(noteId, currentIdentityId)) {
                         "Not authorized in noteAuthorizationInterceptor by noteId parameter"
@@ -75,7 +75,7 @@ fun Application.configureNoteRouter() {
                 install(noteAuthorizationInterceptor)
 
                 get("/by-id") {
-                    val noteId = call.receiveUuidParameter("noteId")!!
+                    val noteId = Uuid.parse(call.parameters["noteId"]!!)
                     call.respond(HttpStatusCode.OK, noteService.findById(noteId))
                 }
 
@@ -92,20 +92,20 @@ fun Application.configureNoteRouter() {
                 }
 
                 delete("/delete") {
-                    val noteId = call.receiveUuidParameter("noteId")!!
+                    val noteId = Uuid.parse(call.parameters["noteId"]!!)
                     noteService.delete(noteId)
                     call.respond(HttpStatusCode.OK)
                 }
 
                 post("/upload-file") {
-                    val noteId = call.receiveUuidParameter("noteId")!!
+                    val noteId = Uuid.parse(call.parameters["noteId"]!!)
                     noteService.uploadFile(noteId, call.receiveMultipart(Long.MAX_VALUE))
                     call.respond(HttpStatusCode.OK)
                 }
 
                 delete("/remove-file") {
-                    val noteId = call.receiveUuidParameter("noteId")!!
-                    val fileId = call.receiveUuidParameter("fileId")!!
+                    val noteId = Uuid.parse(call.parameters["noteId"]!!)
+                    val fileId = Uuid.parse(call.parameters["fileId"]!!)
                     noteService.removeFile(noteId, fileId)
                     call.respond(HttpStatusCode.OK)
                 }

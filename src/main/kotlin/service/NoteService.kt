@@ -1,8 +1,11 @@
 package org.burgas.service
 
 import io.ktor.http.content.*
+import kotlinx.datetime.LocalDateTime
 import org.burgas.dao.NoteEntity
 import org.burgas.database.DatabaseConnection
+import org.burgas.database.NoteTable
+import org.burgas.database.NotificationTable
 import org.burgas.dto.NoteRequest
 import org.burgas.dto.NoteResponse
 import org.burgas.redis.CacheHandler
@@ -10,9 +13,14 @@ import org.burgas.redis.RedisKeys
 import org.burgas.serialization.appJson
 import org.burgas.service.contract.CrudOps
 import org.burgas.service.contract.FileOps
+import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.isNull
+import org.jetbrains.exposed.v1.core.leftJoin
+import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.dao.load
 import org.jetbrains.exposed.v1.dao.with
 import org.jetbrains.exposed.v1.jdbc.SizedCollection
+import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import java.sql.Connection
 import kotlin.uuid.Uuid
@@ -22,6 +30,16 @@ class NoteService(
 ) : CacheHandler<NoteResponse>, CrudOps<NoteEntity, NoteRequest, NoteResponse>, FileOps {
 
     private val redis = DatabaseConnection.redis
+
+    suspend fun findDueNotesWithoutNotification(now: LocalDateTime): List<NoteResponse> = suspendTransaction(
+        db = DatabaseConnection.postgres, readOnly = true
+    ) {
+        NoteTable
+            .leftJoin(NotificationTable, { NoteTable.id }, { NotificationTable.noteId })
+            .selectAll()
+            .where { (NoteTable.time lessEq now) and (NotificationTable.noteId.isNull()) }
+            .map { NoteEntity.wrapRow(it).toResponse() }
+    }
 
     override suspend fun handleCache(response: NoteResponse) {
         val noteKey = RedisKeys.NOTE_KEY.format(response.id)

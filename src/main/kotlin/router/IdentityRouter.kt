@@ -43,7 +43,7 @@ fun Application.configureIdentityRouter() {
 
                 "/api/v1/identities/by-id" -> {
 
-                    val identityId = call.receiveUuidParameter("identityId")
+                    val identityId = call.receiveUuidParameter()
                         ?: throw IllegalArgumentException("identityId parameter is null")
 
                     require(currentIdentityId == identityId || currentIdentity.authority == Authority.ADMIN) {
@@ -54,7 +54,7 @@ fun Application.configureIdentityRouter() {
 
                 "/api/v1/identities/delete", "/api/v1/identities/upload-image", "/api/v1/identities/remove-image" -> {
 
-                    val identityId = call.receiveUuidParameter("identityId")
+                    val identityId = call.receiveUuidParameter()
                         ?: throw IllegalArgumentException("identityId parameter is null")
 
                     require(currentIdentityId == identityId) {
@@ -109,12 +109,12 @@ fun Application.configureIdentityRouter() {
                 }
 
                 get("/by-id") {
-                    val identityId = call.receiveUuidParameter("identityId")!!
+                    val identityId = Uuid.parse(call.parameters["identityId"]!!)
                     call.respond(HttpStatusCode.OK, identityService.findById(identityId))
                 }
 
                 delete("/delete") {
-                    val identityId = call.receiveUuidParameter("identityId")!!
+                    val identityId = Uuid.parse(call.parameters["identityId"]!!)
                     identityService.delete(identityId)
                     call.respond(HttpStatusCode.OK)
                 }
@@ -126,13 +126,13 @@ fun Application.configureIdentityRouter() {
                 }
 
                 post("/upload-image") {
-                    val identityId = call.receiveUuidParameter("identityId")!!
+                    val identityId = Uuid.parse(call.parameters["identityId"]!!)
                     identityService.uploadImage(identityId, call.receiveMultipart(Long.MAX_VALUE))
                     call.respond(HttpStatusCode.OK)
                 }
 
                 delete("/remove-image") {
-                    val identityId = call.receiveUuidParameter("identityId")!!
+                    val identityId = Uuid.parse(call.parameters["identityId"]!!)
                     identityService.removeImage(identityId)
                     call.respond(HttpStatusCode.OK)
                 }

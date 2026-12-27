@@ -103,7 +103,8 @@ data class NoteDependency(
     val createdAt: LocalDateTime,
     val time: LocalDateTime,
     val image: ImageDependency?,
-    val files: List<FileDependency>?
+    val files: List<FileDependency>?,
+    val identity: IdentityDependency
 ) : Dependency
 
 @Serializable

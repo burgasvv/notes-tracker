@@ -105,3 +105,22 @@ Content-Type: application/json
     "id": "f9e4214a-9aeb-4c7d-94f5-75ca6e85e3a5",
     "status": true
 }
+
+
+
+### Note Requests
+
+
+
+###
+POST /api/v1/notes/create
+Host: localhost:8000
+Origin: http://localhost:8000
+Content-Type: application/json
+
+{
+    "title": "Сходить в магазин за продуктами",
+    "description": "Взять денег у мамы и сходить в магазин, взять хлеба, молока, кефира, колбасы и помидоров.",
+    "time": "2026-12-27T15:20:00",
+    "identityId": "cf3ed08f-62e0-45c2-803c-ca4316311613"
+}

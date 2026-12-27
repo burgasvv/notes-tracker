@@ -16,7 +16,7 @@ fun Application.configureFileRouter() {
         route("/api/v1/files") {
 
             get("/by-id") {
-                val fileId = call.receiveUuidParameter("fileId")!!
+                val fileId = Uuid.parse(call.parameters["fileId"]!!)
                 val fileEntity = fileService.findEntity(fileId)
                 call.respondBytes(
                     ContentType.parse(fileEntity.contentType),

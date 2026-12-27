@@ -161,7 +161,9 @@ class NoteEntity(id: EntityID<Uuid>) : UuidEntity(id), Dao, Creator<NoteRequest>
             createdAt,
             time,
             image?.toDependency(),
-            files.map { it.toDependency() })
+            files.map { it.toDependency() },
+            identity.toDependency()
+        )
     }
 
     override suspend fun toResponse(): NoteResponse {

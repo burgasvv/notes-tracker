@@ -1,0 +1,48 @@
+package org.burgas.service
+
+import org.burgas.dao.NotificationEntity
+import org.burgas.database.DatabaseConnection
+import org.burgas.dto.NotificationRequest
+import org.burgas.dto.NotificationResponse
+import org.burgas.service.contract.*
+import org.jetbrains.exposed.v1.dao.load
+import org.jetbrains.exposed.v1.dao.with
+import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
+import java.sql.Connection
+import kotlin.uuid.Uuid
+
+class NotificationService : CollectOps<NotificationResponse>, EntityOps<NotificationEntity>,
+    ReadOps<NotificationResponse>, CreateOps<NotificationRequest, NotificationResponse>, DeleteOps {
+
+    suspend fun isIdentityOwner(notificationId: Uuid, identityId: Uuid): Boolean {
+        val notificationEntity = findEntity(notificationId)
+        return notificationEntity.note.identity.id.value == identityId
+    }
+
+    override suspend fun findAll(): List<NotificationResponse> = suspendTransaction(
+        db = DatabaseConnection.postgres, readOnly = true
+    ) {
+        NotificationEntity.all().with(NotificationEntity::note).map { it.toResponse() }
+    }
+
+    override suspend fun findEntity(id: Uuid): NotificationEntity =
+        NotificationEntity[id].load(NotificationEntity::note)
+
+    override suspend fun findById(id: Uuid): NotificationResponse = suspendTransaction(
+        db = DatabaseConnection.postgres, readOnly = true
+    ) {
+        findEntity(id).toResponse()
+    }
+
+    override suspend fun create(request: NotificationRequest): NotificationResponse = suspendTransaction(
+        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+    ) {
+        NotificationEntity.new { this.create(request) }.load(NotificationEntity::note).toResponse()
+    }
+
+    override suspend fun delete(id: Uuid) = suspendTransaction(
+        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+    ) {
+        findEntity(id).delete()
+    }
+}

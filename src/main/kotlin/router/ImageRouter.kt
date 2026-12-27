@@ -1,9 +1,8 @@
 package org.burgas.router
 
-import io.ktor.http.ContentType
-import io.ktor.http.HttpStatusCode
+import io.ktor.http.*
 import io.ktor.server.application.*
-import io.ktor.server.response.respondBytes
+import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import org.burgas.service.ImageService
 import org.koin.ktor.ext.inject

@@ -6,9 +6,6 @@ import io.ktor.server.auth.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import org.burgas.dao.IdentityEntity
 import org.burgas.database.Authority
 import org.burgas.dto.IdentityRequest
@@ -39,56 +36,40 @@ fun Application.configureIdentityRouter() {
     val identityAuthorizationInterceptor = createRouteScopedPlugin("IdentityAuthorizationInterceptor") {
         on(AuthenticationChecked) { call ->
 
-            val currentIdentity = call.principal<IdentityEntity>()
-            if (currentIdentity == null) {
-                call.respond(HttpStatusCode.Unauthorized, "Not authenticated")
-                return@on
-            }
+            val currentIdentity = call.principal<IdentityEntity>() ?: throw SecurityException("Not authenticated")
+            val currentIdentityId = currentIdentity.id.value
 
             when (call.request.path()) {
 
                 "/api/v1/identities/by-id" -> {
 
-                    val targetId = call.receiveUuidParameter() ?: return@on
+                    val identityId = call.receiveUuidParameter("identityId")
+                        ?: throw IllegalArgumentException("identityId parameter is null")
 
-                    if (currentIdentity.id.value != targetId && currentIdentity.authority != Authority.ADMIN) {
-                        call.respond(HttpStatusCode.Forbidden, "Access denied")
-                        return@on
+                    require(currentIdentityId == identityId || currentIdentity.authority == Authority.ADMIN) {
+                        "Not authorized in identityAuthorizationInterceptor by id"
                     }
+                    return@on
                 }
 
                 "/api/v1/identities/delete", "/api/v1/identities/upload-image", "/api/v1/identities/remove-image" -> {
 
-                    val targetId = call.receiveUuidParameter() ?: return@on
+                    val identityId = call.receiveUuidParameter("identityId")
+                        ?: throw IllegalArgumentException("identityId parameter is null")
 
-                    if (currentIdentity.id.value != targetId) {
-                        call.respond(HttpStatusCode.Forbidden, "Access denied")
-                        return@on
+                    require(currentIdentityId == identityId) {
+                        "Not authorized in identityAuthorizationInterceptor by identityId"
                     }
+                    return@on
                 }
 
                 "/api/v1/identities/update", "/api/v1/identities/change-password" -> {
 
-                    val identityRequest = runCatching { call.receive<IdentityRequest>() }.onFailure {
-                        if (it is CancellationException) {
-                            currentCoroutineContext().ensureActive()
-                        }
-                    }.getOrNull()
+                    val identityRequest = call.receive<IdentityRequest>()
+                    val identityId = identityRequest.id ?: throw IllegalArgumentException("IdentityRequest id is null")
 
-                    if (identityRequest == null) {
-                        call.respond(HttpStatusCode.BadRequest, "Invalid request body")
-                        return@on
-                    }
-
-                    val targetId = identityRequest.id
-                    if (targetId == null) {
-                        call.respond(HttpStatusCode.BadRequest, "Missing identity id in request")
-                        return@on
-                    }
-
-                    if (currentIdentity.id.value != targetId) {
-                        call.respond(HttpStatusCode.Forbidden, "Access denied")
-                        return@on
+                    require(currentIdentityId == identityId) {
+                        "Not authorized in identityAuthorizationInterceptor by identityRequest"
                     }
                 }
             }
@@ -128,12 +109,12 @@ fun Application.configureIdentityRouter() {
                 }
 
                 get("/by-id") {
-                    val identityId = Uuid.parse(call.parameters["identityId"]!!)
+                    val identityId = call.receiveUuidParameter("identityId")!!
                     call.respond(HttpStatusCode.OK, identityService.findById(identityId))
                 }
 
                 delete("/delete") {
-                    val identityId = Uuid.parse(call.parameters["identityId"]!!)
+                    val identityId = call.receiveUuidParameter("identityId")!!
                     identityService.delete(identityId)
                     call.respond(HttpStatusCode.OK)
                 }
@@ -145,13 +126,13 @@ fun Application.configureIdentityRouter() {
                 }
 
                 post("/upload-image") {
-                    val identityId = Uuid.parse(call.parameters["identityId"]!!)
+                    val identityId = call.receiveUuidParameter("identityId")!!
                     identityService.uploadImage(identityId, call.receiveMultipart(Long.MAX_VALUE))
                     call.respond(HttpStatusCode.OK)
                 }
 
                 delete("/remove-image") {
-                    val identityId = Uuid.parse(call.parameters["identityId"]!!)
+                    val identityId = call.receiveUuidParameter("identityId")!!
                     identityService.removeImage(identityId)
                     call.respond(HttpStatusCode.OK)
                 }

@@ -30,6 +30,11 @@ class NoteService(
         redis.del(identityKey)
     }
 
+    suspend fun isIdentityOwner(noteId: Uuid, identityId: Uuid): Boolean {
+        val findEntity = findEntity(noteId)
+        return findEntity.identity.id.value == identityId
+    }
+
     override suspend fun findEntity(id: Uuid): NoteEntity =
         NoteEntity[id].load(NoteEntity::image, NoteEntity::identity, NoteEntity::notification, NoteEntity::files)
 

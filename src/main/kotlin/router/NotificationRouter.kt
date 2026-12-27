@@ -33,7 +33,7 @@ fun Application.configureNotificationRouter() {
 
             when (call.request.path()) {
 
-                "/api/v1/notifications/by-id", "/api/v1/notifications/delete" -> {
+                "/api/v1/notifications/by-id" -> {
 
                     val notificationId = Uuid.parse(
                         call.parameters["notificationId"] ?: throw IllegalArgumentException("notificationId is null")
@@ -76,12 +76,6 @@ fun Application.configureNotificationRouter() {
                 get("/by-id") {
                     val notificationId = Uuid.parse(call.parameters["notificationId"]!!)
                     call.respond(HttpStatusCode.OK, notificationService.findById(notificationId))
-                }
-
-                delete("/delete") {
-                    val notificationId = Uuid.parse(call.parameters["notificationId"]!!)
-                    notificationService.delete(notificationId)
-                    call.respond(HttpStatusCode.OK)
                 }
 
                 webSocket("/ws/by-identity") {

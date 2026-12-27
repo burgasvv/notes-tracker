@@ -121,6 +121,8 @@ class NoteService(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
             val entity = findEntity(entityId)
+            require(entity.notification == null) { "Note is already finished can't be updated and notification was sent" }
+
             entity.files = SizedCollection(entity.files + fileService.upload(multiPartData))
             entity.toResponse()
         }
@@ -132,7 +134,9 @@ class NoteService(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
             val entity = findEntity(entityId)
+            require(entity.notification == null) { "Note is already finished can't be updated and notification was sent" }
             val toRemove = entity.files.filter { it.id.value == fileId }
+
             entity.files = SizedCollection(entity.files.filterNot { it.id.value == fileId })
             toRemove.forEach { it.delete() }
             entity.toResponse()

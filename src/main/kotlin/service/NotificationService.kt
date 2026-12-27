@@ -12,7 +12,7 @@ import java.sql.Connection
 import kotlin.uuid.Uuid
 
 class NotificationService : CollectOps<NotificationResponse>, EntityOps<NotificationEntity>,
-    ReadOps<NotificationResponse>, CreateOps<NotificationRequest, NotificationResponse>, DeleteOps {
+    ReadOps<NotificationResponse>, CreateOps<NotificationRequest, NotificationResponse> {
 
     suspend fun isIdentityOwner(notificationId: Uuid, identityId: Uuid): Boolean = suspendTransaction(
         db = DatabaseConnection.postgres, readOnly = true
@@ -40,11 +40,5 @@ class NotificationService : CollectOps<NotificationResponse>, EntityOps<Notifica
         db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
     ) {
         NotificationEntity.new { this.create(request) }.load(NotificationEntity::note).toResponse()
-    }
-
-    override suspend fun delete(id: Uuid) = suspendTransaction(
-        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
-    ) {
-        findEntity(id).delete()
     }
 }

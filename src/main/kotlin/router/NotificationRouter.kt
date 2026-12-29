@@ -9,7 +9,6 @@ import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import io.ktor.websocket.*
 import kotlinx.coroutines.channels.consumeEach
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import org.burgas.broadcaster.NotificationBroadcaster
 import org.burgas.dao.IdentityEntity
@@ -88,15 +87,10 @@ fun Application.configureNotificationRouter() {
                                 send(Frame.Text(appJson.encodeToString(it)))
                             }
                     }
-
                     val job = launch {
-                        broadcaster.notifications
-                            .filter { it.note.identity.id == identityId }
-                            .collect { notification ->
-                                send(Frame.Text(appJson.encodeToString(notification)))
-                            }
+                        broadcaster.notificationsFor(identityId)
+                            .collect { notification -> send(Frame.Text(appJson.encodeToString(notification))) }
                     }
-
                     try {
                         incoming.consumeEach { }
                     } finally {

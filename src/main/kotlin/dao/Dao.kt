@@ -161,8 +161,7 @@ class NoteEntity(id: EntityID<Uuid>) : UuidEntity(id), Dao, Creator<NoteRequest>
             createdAt,
             time,
             image?.toDependency(),
-            files.map { it.toDependency() },
-            identity.toDependency()
+            files.map { it.toDependency() }
         )
     }
 

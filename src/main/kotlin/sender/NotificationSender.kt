@@ -35,7 +35,7 @@ fun Application.configureNotificationSender() {
                             """.trimIndent()
                         )
                         val notificationResponse = notificationService.create(notificationRequest)
-                        broadcaster.emit(notificationResponse)
+                        broadcaster.emit(noteResponse.identity.id, notificationResponse)
                     }
             } catch (e: CancellationException) {
                 throw e

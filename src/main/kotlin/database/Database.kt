@@ -129,4 +129,5 @@ object NotificationTable : UuidTable("notification") {
     )
     val description = text("description")
     val createdAt = datetime("created_at").defaultExpression(CurrentDateTime)
+    val isRead = bool("is_read").default(false)
 }

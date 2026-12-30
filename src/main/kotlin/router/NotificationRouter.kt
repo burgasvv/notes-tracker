@@ -32,7 +32,7 @@ fun Application.configureNotificationRouter() {
 
             when (call.request.path()) {
 
-                "/api/v1/notifications/by-id" -> {
+                "/api/v1/notifications/by-id", "/api/v1/notifications/read" -> {
 
                     val notificationId = Uuid.parse(
                         call.parameters["notificationId"] ?: throw IllegalArgumentException("notificationId is null")
@@ -44,7 +44,7 @@ fun Application.configureNotificationRouter() {
                     return@on
                 }
 
-                "/api/v1/notifications/ws/by-identity" -> {
+                "/api/v1/notifications/ws/by-identity", "/api/v1/notifications/read-all" -> {
 
                     val identityId = Uuid.parse(
                         call.parameters["identityId"] ?: throw IllegalArgumentException("identityId is null")
@@ -77,20 +77,39 @@ fun Application.configureNotificationRouter() {
                     call.respond(HttpStatusCode.OK, notificationService.findById(notificationId))
                 }
 
+                put("/read") {
+                    val notificationId = Uuid.parse(call.parameters["notificationId"]!!)
+                    call.respond(HttpStatusCode.OK, notificationService.markAsRead(notificationId))
+                }
+
+                put("/read-all") {
+                    val identityId = Uuid.parse(call.parameters["identityId"]!!)
+                    notificationService.markAllAsRead(identityId)
+                    call.respond(HttpStatusCode.OK)
+                }
+
                 webSocket("/ws/by-identity") {
                     val identityId = Uuid.parse(call.parameters["identityId"]!!)
 
                     suspendTransaction(db = DatabaseConnection.postgres, readOnly = true) {
                         (IdentityEntity.findById(identityId)
                             ?: throw IllegalArgumentException("Identity not found in websocket"))
-                            .notes.map { it.notification?.toResponse() }.forEach {
+                            .notes
+                            .mapNotNull { it.notification }
+                            .filter { !it.isRead }
+                            .map { it.toResponse() }
+                            .forEach {
                                 send(Frame.Text(appJson.encodeToString(it)))
                             }
                     }
+
                     val job = launch {
                         broadcaster.notificationsFor(identityId)
-                            .collect { notification -> send(Frame.Text(appJson.encodeToString(notification))) }
+                            .collect { notification ->
+                                send(Frame.Text(appJson.encodeToString(notification)))
+                            }
                     }
+
                     try {
                         incoming.consumeEach { }
                     } finally {

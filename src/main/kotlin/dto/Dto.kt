@@ -122,15 +122,17 @@ data class NoteResponse(
 @Serializable
 data class NotificationRequest(
     override val id: Uuid?,
-    val noteId: Uuid,
-    val description: String
+    val noteId: Uuid?,
+    val description: String?,
+    val isRead: Boolean? = false
 ) : Request
 
 @Serializable
 data class NotificationDependency(
     override val id: Uuid,
     val description: String,
-    val createdAt: LocalDateTime
+    val createdAt: LocalDateTime,
+    val isRead: Boolean
 ) : Dependency
 
 @Serializable
@@ -138,5 +140,6 @@ data class NotificationResponse(
     override val id: Uuid,
     val note: NoteDependency,
     val description: String,
-    val createdAt: LocalDateTime
+    val createdAt: LocalDateTime,
+    val isRead: Boolean
 ) : Response

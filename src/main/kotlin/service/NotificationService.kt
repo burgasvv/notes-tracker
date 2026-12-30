@@ -1,5 +1,6 @@
 package org.burgas.service
 
+import org.burgas.dao.IdentityEntity
 import org.burgas.dao.NotificationEntity
 import org.burgas.database.DatabaseConnection
 import org.burgas.dto.NotificationRequest
@@ -40,5 +41,25 @@ class NotificationService : CollectOps<NotificationResponse>, EntityOps<Notifica
         db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
     ) {
         NotificationEntity.new { this.create(request) }.load(NotificationEntity::note).toResponse()
+    }
+
+    suspend fun markAsRead(notificationId: Uuid): NotificationResponse = suspendTransaction(
+        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+    ) {
+        val entity = findEntity(notificationId)
+        entity.isRead = true
+        entity.toResponse()
+    }
+
+    suspend fun markAllAsRead(identityId: Uuid) = suspendTransaction(
+        db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+    ) {
+        val identity = IdentityEntity.findById(identityId)
+            ?: throw IllegalArgumentException("Identity not found")
+        identity.notes.mapNotNull { note ->
+            note.notification?.let { notification ->
+                if (!notification.isRead) { notification.isRead = true }
+            }
+        }
     }
 }

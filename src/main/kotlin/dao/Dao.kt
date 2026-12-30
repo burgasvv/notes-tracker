@@ -187,20 +187,22 @@ class NotificationEntity(id: EntityID<Uuid>) : UuidEntity(id), Dao, Creator<Noti
     var note by NoteEntity.referencedOn(NotificationTable.noteId)
     var description by NotificationTable.description
     var createdAt by NotificationTable.createdAt
+    var isRead by NotificationTable.isRead
 
     override fun create(request: NotificationRequest) {
-        request.noteId.let {
+        request.noteId!!.let {
             this.note = requireNotNull(NoteEntity.findById(it)) { "Note not found in notification creation" }
         }
-        request.description.takeIf { it.isNotBlank() }!!.let { this.description = it }
+        request.description.takeIf { !it.isNullOrBlank() }!!.let { this.description = it }
         this.createdAt = LocalDateTime.now().toKotlinLocalDateTime()
+        this.isRead = request.isRead ?: false
     }
 
     override suspend fun toDependency(): NotificationDependency {
-        return NotificationDependency(id.value, description, createdAt)
+        return NotificationDependency(id.value, description, createdAt, isRead)
     }
 
     override suspend fun toResponse(): NotificationResponse {
-        return NotificationResponse(id.value, note.toDependency(), description, createdAt)
+        return NotificationResponse(id.value, note.toDependency(), description, createdAt, isRead)
     }
 }

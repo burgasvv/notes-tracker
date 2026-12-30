@@ -32,7 +32,8 @@ fun Application.configureNotificationSender() {
                             description = """
                                 ${noteResponse.identity.firstname} ${noteResponse.identity.lastname} ${noteResponse.identity.patronymic}, 
                                 у вас новое оповещение о заметке ${noteResponse.title}, в ${noteResponse.time}
-                            """.trimIndent()
+                            """.trimIndent(),
+                            isRead = false
                         )
                         val notificationResponse = notificationService.create(notificationRequest)
                         broadcaster.emit(noteResponse.identity.id, notificationResponse)

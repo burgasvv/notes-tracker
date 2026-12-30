@@ -24,9 +24,12 @@ fun Application.configureNoteRouter() {
 
             when (call.request.path()) {
 
-                "/api/v1/notes/by-id", "/api/v1/notes/delete", "/api/v1/notes/upload-file", "/api/v1/notes/remove-file" -> {
+                "/api/v1/notes/by-id", "/api/v1/notes/delete",
+                "/api/v1/notes/upload-image", "/api/v1/notes/remove-image",
+                "/api/v1/notes/upload-file", "/api/v1/notes/remove-file" -> {
 
-                    val noteId = Uuid.parse(call.parameters["noteId"] ?: throw IllegalArgumentException("noteId is null"))
+                    val noteId =
+                        Uuid.parse(call.parameters["noteId"] ?: throw IllegalArgumentException("noteId is null"))
 
                     require(noteService.isIdentityOwner(noteId, currentIdentityId)) {
                         "Not authorized in noteAuthorizationInterceptor by noteId parameter"
@@ -94,6 +97,18 @@ fun Application.configureNoteRouter() {
                 delete("/delete") {
                     val noteId = Uuid.parse(call.parameters["noteId"]!!)
                     noteService.delete(noteId)
+                    call.respond(HttpStatusCode.OK)
+                }
+
+                post("/upload-image") {
+                    val noteId = Uuid.parse(call.parameters["noteId"]!!)
+                    noteService.uploadImage(noteId, call.receiveMultipart(Long.MAX_VALUE))
+                    call.respond(HttpStatusCode.OK)
+                }
+
+                delete("/remove-image") {
+                    val noteId = Uuid.parse(call.parameters["noteId"]!!)
+                    noteService.removeImage(noteId)
                     call.respond(HttpStatusCode.OK)
                 }
 

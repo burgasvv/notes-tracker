@@ -17,7 +17,7 @@ fun Application.configureKoin() {
         singleOf(::ImageService)
         singleOf(::FileService)
         single { IdentityService(imageService = get<ImageService>()) }
-        single { NoteService(fileService = get<FileService>()) }
+        single { NoteService(imageService = get<ImageService>(), fileService = get<FileService>()) }
         singleOf(::NotificationService)
         singleOf(::NotificationBroadcaster)
     }

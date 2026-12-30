@@ -129,9 +129,7 @@ class IdentityService(
             db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
         ) {
             val entity = findEntity(entityId)
-            val oldImage = entity.image
-            entity.image = null
-            oldImage?.delete()
+            entity.image?.delete()
             entity.toResponse()
         }
         handleCache(identityResponse)

@@ -117,7 +117,7 @@ GET /api/v1/notes
 Host: localhost:8000
 
 ###
-GET /api/v1/notes/by-id?noteId=584e7dd1-8d2b-479d-97e0-bdfdd689ff39
+GET /api/v1/notes/by-id?noteId=fe0ce474-5019-47e9-b29a-c5745ae8cdd1
 Host: localhost:8000
 
 ###
@@ -130,6 +130,19 @@ Content-Type: application/json
     "title": "Сходить в магазин за продуктами",
     "description": "Взять денег у мамы и сходить в магазин, взять хлеба, молока, кефира, колбасы и помидоров.",
     "time": "2026-12-27T15:20:00",
+    "identityId": "cf3ed08f-62e0-45c2-803c-ca4316311613"
+}
+
+###
+POST /api/v1/notes/create
+Host: localhost:8000
+Origin: http://localhost:8000
+Content-Type: application/json
+
+{
+    "title": "Купить подарки на Новый Год",
+    "description": "Купить смартфон и новый компьютер",
+    "time": "2026-12-30T09:25:00",
     "identityId": "cf3ed08f-62e0-45c2-803c-ca4316311613"
 }
 

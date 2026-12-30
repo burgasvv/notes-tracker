@@ -118,7 +118,7 @@ class IdentityEntity(id: EntityID<Uuid>) : UuidEntity(id), Dao, Creator<Identity
     override suspend fun toResponse(): IdentityResponse {
         return IdentityResponse(
             id.value, authority, email, phone, status, firstname, lastname, patronymic,
-            image?.toDependency(), notes.map { it.toDependency() }, notes.map { it.notification?.toDependency() }
+            image?.toDependency(), notes.map { it.toDependency() }, notes.mapNotNull { it.notification?.toDependency() }
         )
     }
 }

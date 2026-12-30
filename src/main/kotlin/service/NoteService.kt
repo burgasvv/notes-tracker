@@ -13,6 +13,7 @@ import org.burgas.redis.RedisKeys
 import org.burgas.serialization.appJson
 import org.burgas.service.contract.CrudOps
 import org.burgas.service.contract.FileOps
+import org.burgas.service.contract.ImageOps
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.leftJoin
@@ -26,8 +27,9 @@ import java.sql.Connection
 import kotlin.uuid.Uuid
 
 class NoteService(
+    private val imageService: ImageService,
     private val fileService: FileService
-) : CacheHandler<NoteResponse>, CrudOps<NoteEntity, NoteRequest, NoteResponse>, FileOps {
+) : CacheHandler<NoteResponse>, CrudOps<NoteEntity, NoteRequest, NoteResponse>, FileOps, ImageOps {
 
     private val redis = DatabaseConnection.redis
 
@@ -112,6 +114,29 @@ class NoteService(
             entity.files.forEach { it.delete() }
             entity.delete()
             response
+        }
+        handleCache(noteResponse)
+    }
+
+    override suspend fun uploadImage(entityId: Uuid, multiPartData: MultiPartData) {
+        val noteResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val noteEntity = findEntity(entityId)
+            require(noteEntity.image == null) { "Note image is already set" }
+            noteEntity.image = imageService.upload(multiPartData)
+            noteEntity.toResponse()
+        }
+        handleCache(noteResponse)
+    }
+
+    override suspend fun removeImage(entityId: Uuid) {
+        val noteResponse = suspendTransaction(
+            db = DatabaseConnection.postgres, transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
+        ) {
+            val noteEntity = findEntity(entityId)
+            noteEntity.image?.delete()
+            noteEntity.toResponse()
         }
         handleCache(noteResponse)
     }

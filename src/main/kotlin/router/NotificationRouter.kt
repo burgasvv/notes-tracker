@@ -38,8 +38,8 @@ fun Application.configureNotificationRouter() {
                         call.parameters["notificationId"] ?: throw IllegalArgumentException("notificationId is null")
                     )
 
-                    require(notificationService.isIdentityOwner(notificationId, currentIdentityId)) {
-                        "Not authorized in notificationAuthorizationInterceptor by notificationId"
+                    if(!notificationService.isIdentityOwner(notificationId, currentIdentityId)) {
+                        throw SecurityException("Not authorized in notificationAuthorizationInterceptor by notificationId")
                     }
                     return@on
                 }
@@ -49,8 +49,8 @@ fun Application.configureNotificationRouter() {
                     val identityId = Uuid.parse(
                         call.parameters["identityId"] ?: throw IllegalArgumentException("identityId is null")
                     )
-                    require(currentIdentityId == identityId) {
-                        "Not authorized in notificationAuthorizationInterceptor by identityId"
+                    if(currentIdentityId != identityId) {
+                        throw SecurityException("Not authorized in notificationAuthorizationInterceptor by identityId")
                     }
                     return@on
                 }

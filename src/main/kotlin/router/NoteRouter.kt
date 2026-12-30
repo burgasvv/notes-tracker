@@ -31,8 +31,8 @@ fun Application.configureNoteRouter() {
                     val noteId =
                         Uuid.parse(call.parameters["noteId"] ?: throw IllegalArgumentException("noteId is null"))
 
-                    require(noteService.isIdentityOwner(noteId, currentIdentityId)) {
-                        "Not authorized in noteAuthorizationInterceptor by noteId parameter"
+                    if(!noteService.isIdentityOwner(noteId, currentIdentityId)) {
+                        throw SecurityException("Not authorized in noteAuthorizationInterceptor by noteId parameter")
                     }
                     return@on
                 }
@@ -43,8 +43,8 @@ fun Application.configureNoteRouter() {
                     val identityId = noteRequest.identityId
                         ?: throw IllegalArgumentException("NoteRequest identityId is null")
 
-                    require(currentIdentityId == identityId) {
-                        "Not authorized in noteAuthorizationInterceptor by create NoteRequest"
+                    if(currentIdentityId != identityId) {
+                        throw SecurityException("Not authorized in noteAuthorizationInterceptor by create NoteRequest")
                     }
                     return@on
                 }
@@ -54,8 +54,8 @@ fun Application.configureNoteRouter() {
                     val noteRequest = call.receive<NoteRequest>()
                     val noteId = noteRequest.id ?: throw IllegalArgumentException("NoteRequest id is null")
 
-                    require(noteService.isIdentityOwner(noteId, currentIdentityId)) {
-                        "Not authorized in noteAuthorizationInterceptor by update NoteRequest"
+                    if(!noteService.isIdentityOwner(noteId, currentIdentityId)) {
+                        throw SecurityException("Not authorized in noteAuthorizationInterceptor by update NoteRequest")
                     }
                     return@on
                 }

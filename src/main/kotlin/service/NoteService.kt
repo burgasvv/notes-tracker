@@ -15,12 +15,14 @@ import org.burgas.service.contract.CrudOps
 import org.burgas.service.contract.FileOps
 import org.burgas.service.contract.ImageOps
 import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.leftJoin
 import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.dao.load
 import org.jetbrains.exposed.v1.dao.with
 import org.jetbrains.exposed.v1.jdbc.SizedCollection
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import java.sql.Connection
@@ -33,6 +35,13 @@ class NoteService(
 
     private val redis = DatabaseConnection.redis
 
+    override suspend fun handleCache(response: NoteResponse) {
+        val noteKey = RedisKeys.NOTE_KEY.format(response.id)
+        redis.del(noteKey)
+        val identityKey = RedisKeys.IDENTITY_KEY.format(response.identity.id)
+        redis.del(identityKey)
+    }
+
     suspend fun findDueNotesWithoutNotification(now: LocalDateTime): List<NoteResponse> = suspendTransaction(
         db = DatabaseConnection.postgres, readOnly = true
     ) {
@@ -43,18 +52,14 @@ class NoteService(
             .map { NoteEntity.wrapRow(it).toResponse() }
     }
 
-    override suspend fun handleCache(response: NoteResponse) {
-        val noteKey = RedisKeys.NOTE_KEY.format(response.id)
-        redis.del(noteKey)
-        val identityKey = RedisKeys.IDENTITY_KEY.format(response.identity.id)
-        redis.del(identityKey)
-    }
-
     suspend fun isIdentityOwner(noteId: Uuid, identityId: Uuid): Boolean = suspendTransaction(
         db = DatabaseConnection.postgres, readOnly = true
     ) {
-        val findEntity = findEntity(noteId)
-        findEntity.identity.id.value == identityId
+        NoteTable
+            .select(NoteTable.id)
+            .where { (NoteTable.id eq noteId) and (NoteTable.identityId eq identityId) }
+            .limit(1)
+            .any()
     }
 
     override suspend fun findEntity(id: Uuid): NoteEntity =

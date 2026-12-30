@@ -3,11 +3,16 @@ package org.burgas.service
 import org.burgas.dao.IdentityEntity
 import org.burgas.dao.NotificationEntity
 import org.burgas.database.DatabaseConnection
+import org.burgas.database.NoteTable
+import org.burgas.database.NotificationTable
 import org.burgas.dto.NotificationRequest
 import org.burgas.dto.NotificationResponse
 import org.burgas.service.contract.*
+import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.dao.load
 import org.jetbrains.exposed.v1.dao.with
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import java.sql.Connection
 import kotlin.uuid.Uuid
@@ -18,8 +23,11 @@ class NotificationService : CollectOps<NotificationResponse>, EntityOps<Notifica
     suspend fun isIdentityOwner(notificationId: Uuid, identityId: Uuid): Boolean = suspendTransaction(
         db = DatabaseConnection.postgres, readOnly = true
     ) {
-        val notificationEntity = findEntity(notificationId)
-        notificationEntity.note.identity.id.value == identityId
+        (NotificationTable innerJoin NoteTable)
+            .select(NotificationTable.id)
+            .where { (NotificationTable.id eq notificationId) and (NoteTable.identityId eq identityId) }
+            .limit(1)
+            .any()
     }
 
     override suspend fun findAll(): List<NotificationResponse> = suspendTransaction(

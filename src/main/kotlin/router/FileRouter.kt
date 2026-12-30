@@ -3,6 +3,7 @@ package org.burgas.router
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.AuthenticationChecked
+import io.ktor.server.auth.authenticate
 import io.ktor.server.auth.principal
 import io.ktor.server.request.path
 import io.ktor.server.response.*
@@ -42,15 +43,18 @@ fun Application.configureFileRouter() {
     routing {
         route("/api/v1/files") {
 
-            install(fileAuthorizationInterceptor)
+            authenticate("jwt-all") {
 
-            get("/by-id") {
-                val fileId = Uuid.parse(call.parameters["fileId"]!!)
-                val fileEntity = fileService.findEntity(fileId)
-                call.respondBytes(
-                    ContentType.parse(fileEntity.contentType),
-                    HttpStatusCode.OK
-                ) { fileEntity.data.bytes }
+                install(fileAuthorizationInterceptor)
+
+                get("/by-id") {
+                    val fileId = Uuid.parse(call.parameters["fileId"]!!)
+                    val fileEntity = fileService.findEntity(fileId)
+                    call.respondBytes(
+                        ContentType.parse(fileEntity.contentType),
+                        HttpStatusCode.OK
+                    ) { fileEntity.data.bytes }
+                }
             }
         }
     }

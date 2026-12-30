@@ -3,6 +3,7 @@ package org.burgas.router
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.AuthenticationChecked
+import io.ktor.server.auth.authenticate
 import io.ktor.server.auth.principal
 import io.ktor.server.request.path
 import io.ktor.server.response.*
@@ -42,15 +43,18 @@ fun Application.configureImageRouter() {
     routing {
         route("/api/v1/images") {
 
-            install(imageAuthorizationInterceptor)
+            authenticate("jwt-all") {
 
-            get("/by-id") {
-                val imageId = Uuid.parse(call.parameters["imageId"]!!)
-                val imageEntity = imageService.findEntity(imageId)
-                call.respondBytes(
-                    ContentType.parse(imageEntity.contentType),
-                    HttpStatusCode.OK
-                ) { imageEntity.data.bytes }
+                install(imageAuthorizationInterceptor)
+
+                get("/by-id") {
+                    val imageId = Uuid.parse(call.parameters["imageId"]!!)
+                    val imageEntity = imageService.findEntity(imageId)
+                    call.respondBytes(
+                        ContentType.parse(imageEntity.contentType),
+                        HttpStatusCode.OK
+                    ) { imageEntity.data.bytes }
+                }
             }
         }
     }

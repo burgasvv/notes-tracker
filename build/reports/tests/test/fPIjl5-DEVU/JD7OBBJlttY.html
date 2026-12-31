@@ -63,7 +63,7 @@
 </td>
 <td>
 <div class="infoBox duration">
-<div class="counter">0.208s</div>
+<div class="counter">0.323s</div>
 <p>duration</p>
 </div>
 </td>
@@ -85,26 +85,26 @@
 <div class="tab">
 <h2>standard output</h2>
 <span class="code">
-<pre id="root-0-test-stdout-login, reject duplicate login, and logout invalidates session">2026-12-31 14:01:12.015 [DefaultDispatcher-worker-6 @call-context#321] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
-2026-12-31 14:01:12.018 [DefaultDispatcher-worker-6 @coroutine#322] INFO  org.flywaydb.core.FlywayExecutor - Environment: default
-2026-12-31 14:01:12.019 [DefaultDispatcher-worker-6 @coroutine#322] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql:******** (PostgreSQL 18.4)
-2026-12-31 14:01:12.029 [DefaultDispatcher-worker-6 @coroutine#322] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Repair of failed migration in Schema History table &quot;public&quot;.&quot;flyway_schema_history&quot; not necessary. No failed migration detected.
-2026-12-31 14:01:12.035 [DefaultDispatcher-worker-6 @coroutine#322] INFO  o.f.core.internal.command.DbRepair - Successfully repaired schema history table &quot;public&quot;.&quot;flyway_schema_history&quot; (execution time 00:00.009s).
-2026-12-31 14:01:12.042 [DefaultDispatcher-worker-6 @coroutine#322] INFO  org.flywaydb.core.FlywayExecutor - Environment: default
-2026-12-31 14:01:12.042 [DefaultDispatcher-worker-6 @coroutine#322] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql:******** (PostgreSQL 18.4)
-2026-12-31 14:01:12.055 [DefaultDispatcher-worker-6 @coroutine#322] INFO  o.f.core.internal.command.DbValidate - Successfully validated 6 migrations (execution time 00:00.006s)
-2026-12-31 14:01:12.062 [DefaultDispatcher-worker-6 @coroutine#322] INFO  o.f.core.internal.command.DbMigrate - Current version of schema &quot;public&quot;: 6
-2026-12-31 14:01:12.063 [DefaultDispatcher-worker-6 @coroutine#322] INFO  o.f.core.internal.command.DbMigrate - Schema &quot;public&quot; is up to date. No migration necessary.
-2026-12-31 14:01:12.073 [DefaultDispatcher-worker-6 @call-context#321] INFO  io.ktor.test - Application started in 0.059 seconds.
-2026-12-31 14:01:12.073 [DefaultDispatcher-worker-2 @coroutine#324] INFO  io.ktor.test - Responding at http://localhost:80
-2026-12-31 14:01:12.073 [DefaultDispatcher-worker-2 @coroutine#324] INFO  io.ktor.test - Responding at https://localhost:443
-2026-12-31 14:01:12.131 [DefaultDispatcher-worker-6 @request#321] DEBUG Exposed - INSERT INTO &quot;identity&quot; (id, authority, email, &quot;password&quot;, phone, firstname, lastname, patronymic, status) VALUES ('fbd98cd0-b78d-484f-8ed9-2a187490a379', 'USER', 'sec_5e4f055c@gmail.com', '$2a$10$S87tkcDnxjAY.w0DuaImk.ASgi6mZZ8HRbtiCrkm7IegCcp/TgCS.', '+79158453851', 'Алексей', 'Смирнов', 'Олегович', TRUE)
-2026-12-31 14:01:12.132 [DefaultDispatcher-worker-6 @request#321] DEBUG Exposed - SELECT note.id, note.title, note.description, note.created_at, note.&quot;time&quot;, note.identity_id, note.image_id FROM note WHERE note.identity_id = 'fbd98cd0-b78d-484f-8ed9-2a187490a379'
-2026-12-31 14:01:12.142 [DefaultDispatcher-worker-3 @request#332] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.email = 'sec_5e4f055c@gmail.com'
-2026-12-31 14:01:12.205 [DefaultDispatcher-worker-6 @request#341] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'fbd98cd0-b78d-484f-8ed9-2a187490a379'
-2026-12-31 14:01:12.210 [DefaultDispatcher-worker-10] DEBUG Exposed - SELECT &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'fbd98cd0-b78d-484f-8ed9-2a187490a379'
-2026-12-31 14:01:12.211 [DefaultDispatcher-worker-10] DEBUG Exposed - SELECT note.id FROM note WHERE note.identity_id = 'fbd98cd0-b78d-484f-8ed9-2a187490a379'
-2026-12-31 14:01:12.213 [DefaultDispatcher-worker-10] DEBUG Exposed - DELETE FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'fbd98cd0-b78d-484f-8ed9-2a187490a379'
+<pre id="root-0-test-stdout-login, reject duplicate login, and logout invalidates session">2026-12-31 15:39:49.989 [DefaultDispatcher-worker-8 @call-context#352] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-12-31 15:39:49.993 [DefaultDispatcher-worker-8 @coroutine#353] INFO  org.flywaydb.core.FlywayExecutor - Environment: default
+2026-12-31 15:39:49.993 [DefaultDispatcher-worker-8 @coroutine#353] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql:******** (PostgreSQL 18.4)
+2026-12-31 15:39:50.005 [DefaultDispatcher-worker-8 @coroutine#353] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Repair of failed migration in Schema History table &quot;public&quot;.&quot;flyway_schema_history&quot; not necessary. No failed migration detected.
+2026-12-31 15:39:50.011 [DefaultDispatcher-worker-8 @coroutine#353] INFO  o.f.core.internal.command.DbRepair - Successfully repaired schema history table &quot;public&quot;.&quot;flyway_schema_history&quot; (execution time 00:00.008s).
+2026-12-31 15:39:50.016 [DefaultDispatcher-worker-8 @coroutine#353] INFO  org.flywaydb.core.FlywayExecutor - Environment: default
+2026-12-31 15:39:50.016 [DefaultDispatcher-worker-8 @coroutine#353] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql:******** (PostgreSQL 18.4)
+2026-12-31 15:39:50.029 [DefaultDispatcher-worker-8 @coroutine#353] INFO  o.f.core.internal.command.DbValidate - Successfully validated 6 migrations (execution time 00:00.006s)
+2026-12-31 15:39:50.037 [DefaultDispatcher-worker-8 @coroutine#353] INFO  o.f.core.internal.command.DbMigrate - Current version of schema &quot;public&quot;: 6
+2026-12-31 15:39:50.039 [DefaultDispatcher-worker-8 @coroutine#353] INFO  o.f.core.internal.command.DbMigrate - Schema &quot;public&quot; is up to date. No migration necessary.
+2026-12-31 15:39:50.064 [DefaultDispatcher-worker-8 @call-context#352] INFO  io.ktor.test - Application started in 0.075 seconds.
+2026-12-31 15:39:50.064 [DefaultDispatcher-worker-3 @coroutine#356] INFO  io.ktor.test - Responding at http://localhost:80
+2026-12-31 15:39:50.065 [DefaultDispatcher-worker-3 @coroutine#356] INFO  io.ktor.test - Responding at https://localhost:443
+2026-12-31 15:39:50.125 [DefaultDispatcher-worker-8 @request#352] DEBUG Exposed - INSERT INTO &quot;identity&quot; (id, authority, email, &quot;password&quot;, phone, firstname, lastname, patronymic, status) VALUES ('743629e4-e2ec-41aa-aa4e-c480bfc0d1c1', 'USER', 'sec_466b1b30@gmail.com', '$2a$10$MMvkxOHkr4Da1etOSf26z./t6Ne1HQ/rYR49DMGP7J/pexD0JWOi.', '+79155509922', 'Алексей', 'Смирнов', 'Олегович', TRUE)
+2026-12-31 15:39:50.126 [DefaultDispatcher-worker-8 @request#352] DEBUG Exposed - SELECT note.id, note.title, note.description, note.created_at, note.&quot;time&quot;, note.identity_id, note.image_id FROM note WHERE note.identity_id = '743629e4-e2ec-41aa-aa4e-c480bfc0d1c1'
+2026-12-31 15:39:50.195 [DefaultDispatcher-worker-3 @request#364] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.email = 'sec_466b1b30@gmail.com'
+2026-12-31 15:39:50.260 [DefaultDispatcher-worker-3 @request#373] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = '743629e4-e2ec-41aa-aa4e-c480bfc0d1c1'
+2026-12-31 15:39:50.267 [DefaultDispatcher-worker-10] DEBUG Exposed - SELECT &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = '743629e4-e2ec-41aa-aa4e-c480bfc0d1c1'
+2026-12-31 15:39:50.268 [DefaultDispatcher-worker-10] DEBUG Exposed - SELECT note.id FROM note WHERE note.identity_id = '743629e4-e2ec-41aa-aa4e-c480bfc0d1c1'
+2026-12-31 15:39:50.270 [DefaultDispatcher-worker-10] DEBUG Exposed - DELETE FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = '743629e4-e2ec-41aa-aa4e-c480bfc0d1c1'
 </pre>
 <button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-login, reject duplicate login, and logout invalidates session">Copy</button>
 </span>
@@ -119,7 +119,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 9.5.1</a> at 31 дек. 2026 г., 14:01:12</p>
+<a href="https://www.gradle.org">Gradle 9.5.1</a> at 31 дек. 2026 г., 15:39:50</p>
 </div>
 </div>
 </body>

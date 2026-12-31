@@ -44,6 +44,7 @@ dependencies {
     implementation("org.mindrot:jbcrypt:0.4")
     implementation("io.insert-koin:koin-ktor:4.2.2")
     implementation("io.insert-koin:koin-logger-slf4j:4.2.2")
+    implementation("org.apache.kafka:kafka-clients:4.4.0")
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)

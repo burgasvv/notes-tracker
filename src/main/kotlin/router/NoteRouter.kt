@@ -6,8 +6,13 @@ import io.ktor.server.auth.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import org.apache.kafka.clients.producer.KafkaProducer
+import org.apache.kafka.clients.producer.ProducerRecord
 import org.burgas.dao.IdentityEntity
 import org.burgas.dto.NoteRequest
+import org.burgas.kafka.KafkaConfig
+import org.burgas.kafka.KafkaTopics
+import org.burgas.serialization.appJson
 import org.burgas.service.NoteService
 import org.koin.ktor.ext.inject
 import kotlin.uuid.Uuid
@@ -15,6 +20,7 @@ import kotlin.uuid.Uuid
 fun Application.configureNoteRouter() {
 
     val noteService by inject<NoteService>()
+    val kafkaProducer = KafkaProducer<String, String>(KafkaConfig.producerProperties())
 
     val noteAuthorizationInterceptor = createRouteScopedPlugin("NoteAuthorizationInterceptor") {
         on(AuthenticationChecked) { call ->
@@ -85,6 +91,10 @@ fun Application.configureNoteRouter() {
                 post("/create") {
                     val noteRequest = call.receive(NoteRequest::class)
                     val noteResponse = noteService.create(noteRequest)
+                    val producerRecord = ProducerRecord(
+                        KafkaTopics.noteTopic.name(), "create-note", appJson.encodeToString(noteResponse)
+                    )
+                    kafkaProducer.send(producerRecord)
                     call.respond(HttpStatusCode.OK, noteResponse)
                 }
 

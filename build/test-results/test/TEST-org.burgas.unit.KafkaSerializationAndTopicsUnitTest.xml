@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.burgas.unit.KafkaSerializationAndTopicsUnitTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T08:39:43.017Z" hostname="DESKTOP-UHR6HTI" time="0.4">
+  <properties/>
+  <testcase name="kafka payloads serialize and deserialize identically to consumer logic" classname="org.burgas.unit.KafkaSerializationAndTopicsUnitTest" time="0.161"/>
+  <testcase name="kafka topics have expected names and partitions" classname="org.burgas.unit.KafkaSerializationAndTopicsUnitTest" time="0.001"/>
+  <testcase name="kafka config contains valid producer and consumer properties" classname="org.burgas.unit.KafkaSerializationAndTopicsUnitTest" time="0.232"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

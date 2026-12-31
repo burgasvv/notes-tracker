@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="org.burgas.unit.JwtAndSerializationUnitTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-31T07:01:07.258Z" hostname="DESKTOP-UHR6HTI" time="0.575">
+<testsuite name="org.burgas.unit.JwtAndSerializationUnitTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-31T08:39:50.309Z" hostname="DESKTOP-UHR6HTI" time="0.007">
   <properties/>
-  <testcase name="verifier rejects tampered jwt token" classname="org.burgas.unit.JwtAndSerializationUnitTest" time="0.507"/>
-  <testcase name="appJson serializes and deserializes NotificationResponse with isRead field" classname="org.burgas.unit.JwtAndSerializationUnitTest" time="0.056"/>
-  <testcase name="appJson ignores unknown fields and supports partial IdentityRequest" classname="org.burgas.unit.JwtAndSerializationUnitTest" time="0.006"/>
+  <testcase name="verifier rejects tampered jwt token" classname="org.burgas.unit.JwtAndSerializationUnitTest" time="0.002"/>
+  <testcase name="appJson serializes and deserializes NotificationResponse with isRead field" classname="org.burgas.unit.JwtAndSerializationUnitTest" time="0.001"/>
+  <testcase name="appJson ignores unknown fields and supports partial IdentityRequest" classname="org.burgas.unit.JwtAndSerializationUnitTest" time="0.003"/>
   <testcase name="generateToken embeds valid identityId claim and verifies successfully" classname="org.burgas.unit.JwtAndSerializationUnitTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

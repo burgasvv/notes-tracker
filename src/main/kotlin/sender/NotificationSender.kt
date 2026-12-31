@@ -3,10 +3,16 @@ package org.burgas.sender
 import io.ktor.server.application.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toKotlinLocalDateTime
+import org.apache.kafka.clients.producer.KafkaProducer
+import org.apache.kafka.clients.producer.ProducerRecord
 import org.burgas.broadcaster.NotificationBroadcaster
 import org.burgas.dto.NotificationRequest
+import org.burgas.kafka.KafkaConfig
+import org.burgas.kafka.KafkaTopics
+import org.burgas.serialization.appJson
 import org.burgas.service.NoteService
 import org.burgas.service.NotificationService
 import org.koin.ktor.ext.inject
@@ -18,9 +24,10 @@ fun Application.configureNotificationSender() {
     val noteService by inject<NoteService>()
     val notificationService by inject<NotificationService>()
     val broadcaster by inject<NotificationBroadcaster>()
+    val kafkaProducer = KafkaProducer<String, String>(KafkaConfig.producerProperties())
 
     launch {
-        while (true) {
+        while (isActive) {
             delay(1.seconds)
             try {
                 val now = LocalDateTime.now().toKotlinLocalDateTime()
@@ -36,6 +43,10 @@ fun Application.configureNotificationSender() {
                             isRead = false
                         )
                         val notificationResponse = notificationService.create(notificationRequest)
+                        val producerRecord = ProducerRecord(
+                            KafkaTopics.notificationTopic.name(), "create-notification", appJson.encodeToString(notificationResponse)
+                        )
+                        kafkaProducer.send(producerRecord)
                         broadcaster.emit(noteResponse.identity.id, notificationResponse)
                     }
             } catch (e: CancellationException) {

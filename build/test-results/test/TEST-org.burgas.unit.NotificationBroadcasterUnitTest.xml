@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="org.burgas.unit.NotificationBroadcasterUnitTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T07:01:12.219Z" hostname="DESKTOP-UHR6HTI" time="0.014">
+<testsuite name="org.burgas.unit.NotificationBroadcasterUnitTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T08:39:50.318Z" hostname="DESKTOP-UHR6HTI" time="0.026">
   <properties/>
-  <testcase name="emit does not fail when user has no active subscribers" classname="org.burgas.unit.NotificationBroadcasterUnitTest" time="0.001"/>
-  <testcase name="emit delivers notification to multiple active sessions of the same user" classname="org.burgas.unit.NotificationBroadcasterUnitTest" time="0.009"/>
-  <testcase name="emit delivers notification only to target identityId" classname="org.burgas.unit.NotificationBroadcasterUnitTest" time="0.004"/>
+  <testcase name="emit does not fail when user has no active subscribers" classname="org.burgas.unit.NotificationBroadcasterUnitTest" time="0.003"/>
+  <testcase name="emit delivers notification to multiple active sessions of the same user" classname="org.burgas.unit.NotificationBroadcasterUnitTest" time="0.017"/>
+  <testcase name="emit delivers notification only to target identityId" classname="org.burgas.unit.NotificationBroadcasterUnitTest" time="0.006"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

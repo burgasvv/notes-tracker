@@ -17,6 +17,7 @@ ktor:
       - org.burgas.router.NoteRouterKt.configureNoteRouter
       - org.burgas.router.NotificationRouterKt.configureNotificationRouter
       - org.burgas.sender.NotificationSenderKt.configureNotificationSender
+      - org.burgas.kafka.KafkaConsumerKt.configureKafkaConsumer
   postgres:
     url: '${POSTGRES_URL:jdbc:postgresql://localhost:5000/notes-tracker-db}'
     user: '${POSTGRES_USER:postgres}'
@@ -24,6 +25,8 @@ ktor:
   redis:
     host: '${REDIS_HOST:localhost}'
     port: '${REDIS_PORT:6000}'
+  kafka:
+    bootstrap: '${KAFKA_BOOTSTRAP:localhost:9000}'
 
 cookie:
   auth:

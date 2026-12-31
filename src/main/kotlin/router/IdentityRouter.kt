@@ -6,9 +6,14 @@ import io.ktor.server.auth.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import org.apache.kafka.clients.producer.KafkaProducer
+import org.apache.kafka.clients.producer.ProducerRecord
 import org.burgas.dao.IdentityEntity
 import org.burgas.database.Authority
 import org.burgas.dto.IdentityRequest
+import org.burgas.kafka.KafkaConfig
+import org.burgas.kafka.KafkaTopics
+import org.burgas.serialization.appJson
 import org.burgas.service.IdentityService
 import org.koin.ktor.ext.inject
 import kotlin.uuid.Uuid
@@ -32,6 +37,7 @@ suspend fun ApplicationCall.receiveUuidParameter(name: String = "identityId"): U
 fun Application.configureIdentityRouter() {
 
     val identityService by inject<IdentityService>()
+    val kafkaProducer = KafkaProducer<String, String>(KafkaConfig.producerProperties())
 
     val identityAuthorizationInterceptor = createRouteScopedPlugin("IdentityAuthorizationInterceptor") {
         on(AuthenticationChecked) { call ->
@@ -82,6 +88,10 @@ fun Application.configureIdentityRouter() {
             post("/create") {
                 val identityRequest = call.receive<IdentityRequest>()
                 val identityResponse = identityService.create(identityRequest)
+                val producerRecord = ProducerRecord(
+                    KafkaTopics.identityTopic.name(), "create-identity", appJson.encodeToString(identityResponse)
+                )
+                kafkaProducer.send(producerRecord)
                 call.respond(HttpStatusCode.OK, identityResponse)
             }
 

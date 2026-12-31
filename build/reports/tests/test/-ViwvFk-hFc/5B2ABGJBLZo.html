@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - note crud and ownership interceptor checks</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<a class="breadcrumb" href="index.html">org.burgas.integrational.NoteRouterIntegrationTest</a> &gt; 
+<span class="breadcrumb">note crud and ownership interceptor checks</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>note crud and ownership interceptor checks</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">1</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">0.561s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<pre id="root-0-test-stdout-note crud and ownership interceptor checks">2026-12-31 11:43:57.322 [DefaultDispatcher-worker-6 @call-context#159] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-12-31 11:43:57.327 [DefaultDispatcher-worker-6 @coroutine#160] INFO  org.flywaydb.core.FlywayExecutor - Environment: default
+2026-12-31 11:43:57.327 [DefaultDispatcher-worker-6 @coroutine#160] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql:******** (PostgreSQL 18.4)
+2026-12-31 11:43:57.338 [DefaultDispatcher-worker-6 @coroutine#160] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Repair of failed migration in Schema History table &quot;public&quot;.&quot;flyway_schema_history&quot; not necessary. No failed migration detected.
+2026-12-31 11:43:57.345 [DefaultDispatcher-worker-6 @coroutine#160] INFO  o.f.core.internal.command.DbRepair - Successfully repaired schema history table &quot;public&quot;.&quot;flyway_schema_history&quot; (execution time 00:00.010s).
+2026-12-31 11:43:57.351 [DefaultDispatcher-worker-6 @coroutine#160] INFO  org.flywaydb.core.FlywayExecutor - Environment: default
+2026-12-31 11:43:57.351 [DefaultDispatcher-worker-6 @coroutine#160] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql:******** (PostgreSQL 18.4)
+2026-12-31 11:43:57.366 [DefaultDispatcher-worker-6 @coroutine#160] INFO  o.f.core.internal.command.DbValidate - Successfully validated 6 migrations (execution time 00:00.007s)
+2026-12-31 11:43:57.374 [DefaultDispatcher-worker-6 @coroutine#160] INFO  o.f.core.internal.command.DbMigrate - Current version of schema &quot;public&quot;: 6
+2026-12-31 11:43:57.374 [DefaultDispatcher-worker-6 @coroutine#160] INFO  o.f.core.internal.command.DbMigrate - Schema &quot;public&quot; is up to date. No migration necessary.
+2026-12-31 11:43:57.385 [DefaultDispatcher-worker-6 @call-context#159] INFO  io.ktor.test - Application started in 0.063 seconds.
+2026-12-31 11:43:57.386 [DefaultDispatcher-worker-1 @coroutine#162] INFO  io.ktor.test - Responding at http://localhost:80
+2026-12-31 11:43:57.386 [DefaultDispatcher-worker-1 @coroutine#162] INFO  io.ktor.test - Responding at https://localhost:443
+2026-12-31 11:43:57.444 [DefaultDispatcher-worker-6 @request#159] DEBUG Exposed - INSERT INTO &quot;identity&quot; (id, authority, email, &quot;password&quot;, phone, firstname, lastname, patronymic, status) VALUES ('e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b', 'USER', 'test_3f7d85aa@gmail.com', '$2a$10$NQgCzBIF7yMxrBQQ0ZyMnuTebBdZCOWX9tDcIQYPQk7iQgDz40iGW', '+79131877014', 'Тест', 'Тестов', 'Тестович', TRUE)
+2026-12-31 11:43:57.446 [DefaultDispatcher-worker-6 @request#159] DEBUG Exposed - SELECT note.id, note.title, note.description, note.created_at, note.&quot;time&quot;, note.identity_id, note.image_id FROM note WHERE note.identity_id = 'e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b'
+2026-12-31 11:43:57.455 [DefaultDispatcher-worker-1 @request#170] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.email = 'test_3f7d85aa@gmail.com'
+2026-12-31 11:43:57.571 [DefaultDispatcher-worker-5 @request#175] DEBUG Exposed - INSERT INTO &quot;identity&quot; (id, authority, email, &quot;password&quot;, phone, firstname, lastname, patronymic, status) VALUES ('d0fdb769-cada-4307-94ef-aac57d9286d7', 'USER', 'test_6e81b74f@gmail.com', '$2a$10$Y4dEB0F2hkLjErRP0US6AOU0hgt0WoC4qH1u0o96HbFTA8REG3vS6', '+79131843387', 'Тест', 'Тестов', 'Тестович', TRUE)
+2026-12-31 11:43:57.573 [DefaultDispatcher-worker-5 @request#175] DEBUG Exposed - SELECT note.id, note.title, note.description, note.created_at, note.&quot;time&quot;, note.identity_id, note.image_id FROM note WHERE note.identity_id = 'd0fdb769-cada-4307-94ef-aac57d9286d7'
+2026-12-31 11:43:57.581 [DefaultDispatcher-worker-5 @request#181] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.email = 'test_6e81b74f@gmail.com'
+2026-12-31 11:43:57.696 [DefaultDispatcher-worker-5 @request#186] DEBUG Exposed - INSERT INTO &quot;identity&quot; (id, authority, email, &quot;password&quot;, phone, firstname, lastname, patronymic, status) VALUES ('2dd94c52-6d47-4366-abfd-c41a2d007521', 'ADMIN', 'test_8222b3cd@gmail.com', '$2a$10$I4/r/s0EsPhT3YACPn0ZNecc3kO35XiLy4xnhiVeOrTYja9icj8v.', '+79133463029', 'Тест', 'Тестов', 'Тестович', TRUE)
+2026-12-31 11:43:57.698 [DefaultDispatcher-worker-5 @request#186] DEBUG Exposed - SELECT note.id, note.title, note.description, note.created_at, note.&quot;time&quot;, note.identity_id, note.image_id FROM note WHERE note.identity_id = '2dd94c52-6d47-4366-abfd-c41a2d007521'
+2026-12-31 11:43:57.707 [DefaultDispatcher-worker-8 @request#192] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.email = 'test_8222b3cd@gmail.com'
+2026-12-31 11:43:57.769 [DefaultDispatcher-worker-8 @request#197] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b'
+2026-12-31 11:43:57.772 [DefaultDispatcher-worker-8 @request#197] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b'
+2026-12-31 11:43:57.775 [DefaultDispatcher-worker-8 @request#197] DEBUG Exposed - INSERT INTO note (id, title, description, created_at, &quot;time&quot;, identity_id) VALUES ('6b3c0571-09da-44d4-b9b7-aae9861b6904', 'Первая заметка', 'Описание заметки', '2026-12-31T11:43:57.7712914', '2027-01-01T11:43:57.7649124', 'e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b')
+2026-12-31 11:43:57.776 [DefaultDispatcher-worker-8 @request#197] DEBUG Exposed - SELECT file.id, file.&quot;name&quot;, file.content_type, file.&quot;data&quot;, file.created_at, note_file.note_id, note_file.file_id FROM file INNER JOIN note_file ON note_file.file_id = file.id WHERE note_file.note_id = '6b3c0571-09da-44d4-b9b7-aae9861b6904'
+2026-12-31 11:43:57.777 [DefaultDispatcher-worker-8 @request#197] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b'
+2026-12-31 11:43:57.778 [DefaultDispatcher-worker-8 @request#197] DEBUG Exposed - SELECT notification.id, notification.note_id, notification.description, notification.created_at, notification.is_read FROM notification WHERE notification.note_id = '6b3c0571-09da-44d4-b9b7-aae9861b6904'
+2026-12-31 11:43:57.789 [DefaultDispatcher-worker-9 @request#202] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'd0fdb769-cada-4307-94ef-aac57d9286d7'
+2026-12-31 11:43:57.796 [DefaultDispatcher-worker-8 @request#207] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'd0fdb769-cada-4307-94ef-aac57d9286d7'
+2026-12-31 11:43:57.799 [DefaultDispatcher-worker-8 @request#207] DEBUG Exposed - SELECT note.id FROM note WHERE (note.id = '6b3c0571-09da-44d4-b9b7-aae9861b6904') AND (note.identity_id = 'd0fdb769-cada-4307-94ef-aac57d9286d7') LIMIT 1
+2026-12-31 11:43:57.805 [DefaultDispatcher-worker-9 @request#211] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'd0fdb769-cada-4307-94ef-aac57d9286d7'
+2026-12-31 11:43:57.808 [DefaultDispatcher-worker-9 @request#211] DEBUG Exposed - SELECT note.id FROM note WHERE (note.id = '6b3c0571-09da-44d4-b9b7-aae9861b6904') AND (note.identity_id = 'd0fdb769-cada-4307-94ef-aac57d9286d7') LIMIT 1
+2026-12-31 11:43:57.814 [DefaultDispatcher-worker-4 @request#215] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b'
+2026-12-31 11:43:57.817 [DefaultDispatcher-worker-4 @request#215] DEBUG Exposed - SELECT note.id FROM note WHERE (note.id = '6b3c0571-09da-44d4-b9b7-aae9861b6904') AND (note.identity_id = 'e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b') LIMIT 1
+2026-12-31 11:43:57.820 [DefaultDispatcher-worker-4 @request#215] DEBUG Exposed - SELECT note.id, note.title, note.description, note.created_at, note.&quot;time&quot;, note.identity_id, note.image_id FROM note WHERE note.id = '6b3c0571-09da-44d4-b9b7-aae9861b6904' FOR UPDATE
+2026-12-31 11:43:57.821 [DefaultDispatcher-worker-4 @request#215] DEBUG Exposed - SELECT notification.id, notification.note_id, notification.description, notification.created_at, notification.is_read FROM notification WHERE notification.note_id = '6b3c0571-09da-44d4-b9b7-aae9861b6904'
+2026-12-31 11:43:57.824 [DefaultDispatcher-worker-4 @request#215] DEBUG Exposed - SELECT file.id, file.&quot;name&quot;, file.content_type, file.&quot;data&quot;, file.created_at, note_file.note_id, note_file.file_id FROM file INNER JOIN note_file ON note_file.file_id = file.id WHERE note_file.note_id = '6b3c0571-09da-44d4-b9b7-aae9861b6904'
+2026-12-31 11:43:57.825 [DefaultDispatcher-worker-4 @request#215] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b'
+2026-12-31 11:43:57.826 [DefaultDispatcher-worker-4 @request#215] DEBUG Exposed - UPDATE note SET description='Новое описание', &quot;time&quot;='2027-01-01T11:43:57.7649124', title='Обновлённый заголовок' WHERE id = '6b3c0571-09da-44d4-b9b7-aae9861b6904'
+2026-12-31 11:43:57.836 [DefaultDispatcher-worker-9 @request#220] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = '2dd94c52-6d47-4366-abfd-c41a2d007521'
+2026-12-31 11:43:57.841 [DefaultDispatcher-worker-9 @request#220] DEBUG Exposed - SELECT note.id, note.title, note.description, note.created_at, note.&quot;time&quot;, note.identity_id, note.image_id FROM note
+2026-12-31 11:43:57.843 [DefaultDispatcher-worker-9 @request#220] DEBUG Exposed - SELECT file.id, file.&quot;name&quot;, file.content_type, file.&quot;data&quot;, file.created_at, note_file.note_id, note_file.file_id FROM file INNER JOIN note_file ON note_file.file_id = file.id WHERE note_file.note_id = '6b3c0571-09da-44d4-b9b7-aae9861b6904'
+2026-12-31 11:43:57.844 [DefaultDispatcher-worker-9 @request#220] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b'
+2026-12-31 11:43:57.845 [DefaultDispatcher-worker-9 @request#220] DEBUG Exposed - SELECT notification.id, notification.note_id, notification.description, notification.created_at, notification.is_read FROM notification WHERE notification.note_id = '6b3c0571-09da-44d4-b9b7-aae9861b6904'
+2026-12-31 11:43:57.851 [DefaultDispatcher-worker-9 @request#224] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b'
+2026-12-31 11:43:57.854 [DefaultDispatcher-worker-9 @request#224] DEBUG Exposed - SELECT note.id FROM note WHERE (note.id = '6b3c0571-09da-44d4-b9b7-aae9861b6904') AND (note.identity_id = 'e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b') LIMIT 1
+2026-12-31 11:43:57.857 [DefaultDispatcher-worker-9 @request#224] DEBUG Exposed - SELECT note.id, note.title, note.description, note.created_at, note.&quot;time&quot;, note.identity_id, note.image_id FROM note WHERE note.id = '6b3c0571-09da-44d4-b9b7-aae9861b6904'
+2026-12-31 11:43:57.858 [DefaultDispatcher-worker-9 @request#224] DEBUG Exposed - SELECT file.id, file.&quot;name&quot;, file.content_type, file.&quot;data&quot;, file.created_at, note_file.note_id, note_file.file_id FROM file INNER JOIN note_file ON note_file.file_id = file.id WHERE note_file.note_id = '6b3c0571-09da-44d4-b9b7-aae9861b6904'
+2026-12-31 11:43:57.859 [DefaultDispatcher-worker-9 @request#224] DEBUG Exposed - SELECT &quot;identity&quot;.id, &quot;identity&quot;.authority, &quot;identity&quot;.email, &quot;identity&quot;.&quot;password&quot;, &quot;identity&quot;.phone, &quot;identity&quot;.status, &quot;identity&quot;.firstname, &quot;identity&quot;.lastname, &quot;identity&quot;.patronymic, &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id = 'e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b'
+2026-12-31 11:43:57.860 [DefaultDispatcher-worker-9 @request#224] DEBUG Exposed - SELECT notification.id, notification.note_id, notification.description, notification.created_at, notification.is_read FROM notification WHERE notification.note_id = '6b3c0571-09da-44d4-b9b7-aae9861b6904'
+2026-12-31 11:43:57.861 [DefaultDispatcher-worker-9 @request#224] DEBUG Exposed - DELETE FROM note WHERE note.id = '6b3c0571-09da-44d4-b9b7-aae9861b6904'
+2026-12-31 11:43:57.868 [DefaultDispatcher-worker-9] DEBUG Exposed - SELECT &quot;identity&quot;.image_id FROM &quot;identity&quot; WHERE &quot;identity&quot;.id IN ('e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b', 'd0fdb769-cada-4307-94ef-aac57d9286d7', '2dd94c52-6d47-4366-abfd-c41a2d007521')
+2026-12-31 11:43:57.870 [DefaultDispatcher-worker-9] DEBUG Exposed - SELECT note.id FROM note WHERE note.identity_id IN ('e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b', 'd0fdb769-cada-4307-94ef-aac57d9286d7', '2dd94c52-6d47-4366-abfd-c41a2d007521')
+2026-12-31 11:43:57.871 [DefaultDispatcher-worker-9] DEBUG Exposed - DELETE FROM &quot;identity&quot; WHERE &quot;identity&quot;.id IN ('e55c5bc9-d4d3-4594-9ee3-d31e08bfe43b', 'd0fdb769-cada-4307-94ef-aac57d9286d7', '2dd94c52-6d47-4366-abfd-c41a2d007521')
+</pre>
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-note crud and ownership interceptor checks">Copy</button>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.5.1</a> at 31 дек. 2026 г., 11:43:58</p>
+</div>
+</div>
+</body>
+</html>

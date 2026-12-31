@@ -1,14 +1,12 @@
 package org.burgas.security
 
 import io.ktor.http.*
-import io.ktor.http.auth.HttpAuthHeader
-import io.ktor.http.auth.parseAuthorizationHeader
+import io.ktor.http.auth.*
 import io.ktor.server.application.*
-import io.ktor.server.auth.authentication
-import io.ktor.server.auth.jwt.JWTCredential
-import io.ktor.server.auth.jwt.jwt
-import io.ktor.server.plugins.cors.routing.CORS
-import io.ktor.server.plugins.csrf.CSRF
+import io.ktor.server.auth.*
+import io.ktor.server.auth.jwt.*
+import io.ktor.server.plugins.cors.routing.*
+import io.ktor.server.plugins.csrf.*
 import io.ktor.server.plugins.doublereceive.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
@@ -64,7 +62,12 @@ fun Application.configureSecurity() {
             )
             call.respond(HttpStatusCode.BadRequest, exceptionResponse)
         }
-
+        exception<SecurityException> { call, cause ->
+            call.respond(
+                HttpStatusCode.Forbidden,
+                ExceptionResponse(HttpStatusCode.Forbidden.value, HttpStatusCode.Forbidden.description, cause.message)
+            )
+        }
         exception<Throwable> { call, cause ->
             call.application.log.error("Unhandled exception", cause)
             val exceptionResponse = ExceptionResponse(

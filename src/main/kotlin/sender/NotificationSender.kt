@@ -10,7 +10,6 @@ import org.apache.kafka.clients.producer.KafkaProducer
 import org.apache.kafka.clients.producer.ProducerRecord
 import org.burgas.broadcaster.NotificationBroadcaster
 import org.burgas.dto.NotificationRequest
-import org.burgas.kafka.KafkaConfig
 import org.burgas.kafka.KafkaTopics
 import org.burgas.serialization.appJson
 import org.burgas.service.NoteService
@@ -24,11 +23,13 @@ fun Application.configureNotificationSender() {
     val noteService by inject<NoteService>()
     val notificationService by inject<NotificationService>()
     val broadcaster by inject<NotificationBroadcaster>()
-    val kafkaProducer = KafkaProducer<String, String>(KafkaConfig.producerProperties())
+    val kafkaProducer by inject<KafkaProducer<String, String>>()
 
     launch {
         while (isActive) {
+
             delay(1.seconds)
+
             try {
                 val now = LocalDateTime.now().toKotlinLocalDateTime()
                 noteService.findDueNotesWithoutNotification(now)
@@ -55,5 +56,7 @@ fun Application.configureNotificationSender() {
                 log.error("Ошибка в цикле отправки оповещений", e)
             }
         }
+
+        monitor.subscribe(ApplicationStopping) { kafkaProducer.close() }
     }
 }

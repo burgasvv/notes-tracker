@@ -10,7 +10,6 @@ import org.apache.kafka.clients.producer.KafkaProducer
 import org.apache.kafka.clients.producer.ProducerRecord
 import org.burgas.dao.IdentityEntity
 import org.burgas.dto.NoteRequest
-import org.burgas.kafka.KafkaConfig
 import org.burgas.kafka.KafkaTopics
 import org.burgas.serialization.appJson
 import org.burgas.service.NoteService
@@ -20,7 +19,7 @@ import kotlin.uuid.Uuid
 fun Application.configureNoteRouter() {
 
     val noteService by inject<NoteService>()
-    val kafkaProducer = KafkaProducer<String, String>(KafkaConfig.producerProperties())
+    val kafkaProducer by inject<KafkaProducer<String, String>>()
 
     val noteAuthorizationInterceptor = createRouteScopedPlugin("NoteAuthorizationInterceptor") {
         on(AuthenticationChecked) { call ->

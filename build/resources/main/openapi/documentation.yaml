@@ -1,0 +1,803 @@
+
+openapi: "3.0.3"
+info:
+  title: "Notes Tracker API"
+  description: "API для управления пользователями, заметками, вложениями и уведомлениями в реальном времени"
+  version: "1.0.0"
+servers:
+  - url: "http://localhost:8000"
+    description: "Локальный сервер разработки"
+
+security:
+  - CookieAuth: []
+
+tags:
+  - name: "Security"
+    description: "Аутентификация и управление сессией (HttpOnly Cookie AUTH_TOKEN)"
+  - name: "Identities"
+    description: "Управление пользователями"
+  - name: "Notes"
+    description: "Управление заметками"
+  - name: "Notifications"
+    description: "Уведомления и отметки о прочтении"
+  - name: "Images"
+    description: "Изображения профилей и заметок"
+  - name: "Files"
+    description: "Прикреплённые файлы заметок"
+
+paths:
+  /api/v1/security/login:
+    post:
+      tags: ["Security"]
+      summary: "Вход в систему"
+      description: "Проверяет email и пароль, устанавливает зашифрованную HttpOnly cookie AUTH_TOKEN"
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthData"
+      responses:
+        "200":
+          description: "Успешная авторизация"
+          headers:
+            Set-Cookie:
+              description: "Зашифрованная сессионная cookie AUTH_TOKEN"
+              schema:
+                type: string
+        "400":
+          description: "Неверный логин/пароль или пользователь уже авторизован"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionResponse"
+
+  /api/v1/security/logout:
+    post:
+      tags: ["Security"]
+      summary: "Выход из системы"
+      description: "Очищает сессию AUTH_TOKEN и добавляет текущий JWT в чёрный список Redis"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+      responses:
+        "200":
+          description: "Выход выполнен"
+        "403":
+          description: "Пользователь не авторизован"
+
+  /api/v1/identities:
+    get:
+      tags: ["Identities"]
+      summary: "Получить всех пользователей (только ADMIN)"
+      responses:
+        "200":
+          description: "Список пользователей"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IdentityResponse"
+        "401":
+          description: "Недостаточно прав (требуется роль ADMIN)"
+
+  /api/v1/identities/by-id:
+    get:
+      tags: ["Identities"]
+      summary: "Получить пользователя по ID"
+      parameters:
+        - name: identityId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Данные пользователя"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdentityResponse"
+        "400":
+          description: "Доступ к чужому профилю запрещён или неверный UUID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionResponse"
+
+  /api/v1/identities/create:
+    post:
+      tags: ["Identities"]
+      summary: "Регистрация нового пользователя"
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentityRequest"
+      responses:
+        "200":
+          description: "Созданный пользователь"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdentityResponse"
+        "400":
+          description: "Ошибка валидации или дубликат email/телефона"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionResponse"
+
+  /api/v1/identities/update:
+    put:
+      tags: ["Identities"]
+      summary: "Обновить данные профиля пользователя"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentityRequest"
+      responses:
+        "200":
+          description: "Обновлённый пользователь"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdentityResponse"
+
+  /api/v1/identities/change-password:
+    put:
+      tags: ["Identities"]
+      summary: "Изменить пароль пользователя"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentityRequest"
+      responses:
+        "200":
+          description: "Пароль успешно изменён"
+
+  /api/v1/identities/change-status:
+    put:
+      tags: ["Identities"]
+      summary: "Изменить статус активности пользователя (только ADMIN)"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentityRequest"
+      responses:
+        "200":
+          description: "Статус пользователя обновлён"
+
+  /api/v1/identities/delete:
+    delete:
+      tags: ["Identities"]
+      summary: "Удалить профиль пользователя"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+        - name: identityId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Пользователь удалён"
+
+  /api/v1/identities/upload-image:
+    post:
+      tags: ["Identities"]
+      summary: "Загрузить аватар пользователя"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+        - name: identityId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: "Аватар загружен"
+
+  /api/v1/identities/remove-image:
+    delete:
+      tags: ["Identities"]
+      summary: "Удалить аватар пользователя"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+        - name: identityId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Аватар удалён"
+
+  /api/v1/notes:
+    get:
+      tags: ["Notes"]
+      summary: "Получить все заметки (только ADMIN)"
+      responses:
+        "200":
+          description: "Список всех заметок"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NoteResponse"
+
+  /api/v1/notes/by-id:
+    get:
+      tags: ["Notes"]
+      summary: "Получить заметку по ID"
+      parameters:
+        - name: noteId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Данные заметки"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoteResponse"
+        "403":
+          description: "Доступ к чужой заметке запрещён"
+
+  /api/v1/notes/create:
+    post:
+      tags: ["Notes"]
+      summary: "Создать новую заметку"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteRequest"
+      responses:
+        "200":
+          description: "Созданная заметка"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoteResponse"
+
+  /api/v1/notes/update:
+    put:
+      tags: ["Notes"]
+      summary: "Обновить заметку"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteRequest"
+      responses:
+        "200":
+          description: "Обновлённая заметка"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoteResponse"
+
+  /api/v1/notes/delete:
+    delete:
+      tags: ["Notes"]
+      summary: "Удалить заметку"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+        - name: noteId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Заметка удалена"
+
+  /api/v1/notes/upload-image:
+    post:
+      tags: ["Notes"]
+      summary: "Загрузить изображение к заметке"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+        - name: noteId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: "Изображение загружено"
+
+  /api/v1/notes/remove-image:
+    delete:
+      tags: ["Notes"]
+      summary: "Удалить изображение заметки"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+        - name: noteId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Изображение удалено"
+
+  /api/v1/notes/upload-file:
+    post:
+      tags: ["Notes"]
+      summary: "Прикрепить файл к заметке"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+        - name: noteId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: "Файл прикреплён"
+
+  /api/v1/notes/remove-file:
+    delete:
+      tags: ["Notes"]
+      summary: "Удалить файл заметки"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+        - name: noteId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: fileId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Файл удалён"
+
+  /api/v1/notifications:
+    get:
+      tags: ["Notifications"]
+      summary: "Получить все уведомления (только ADMIN)"
+      responses:
+        "200":
+          description: "Список уведомлений"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NotificationResponse"
+
+  /api/v1/notifications/by-id:
+    get:
+      tags: ["Notifications"]
+      summary: "Получить уведомление по ID"
+      parameters:
+        - name: notificationId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Данные уведомления"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationResponse"
+        "403":
+          description: "Доступ к чужому уведомлению запрещён"
+
+  /api/v1/notifications/read:
+    put:
+      tags: ["Notifications"]
+      summary: "Пометить уведомление прочитанным"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+        - name: notificationId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Уведомление отмечено как прочитанное"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationResponse"
+
+  /api/v1/notifications/read-all:
+    put:
+      tags: ["Notifications"]
+      summary: "Пометить все уведомления пользователя прочитанными"
+      parameters:
+        - $ref: "#/components/parameters/OriginHeader"
+        - name: identityId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Все непрочитанные уведомления пользователя отмечены как прочитанные"
+
+  /api/v1/images/by-id:
+    get:
+      tags: ["Images"]
+      summary: "Получить изображение по ID"
+      parameters:
+        - name: imageId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Бинарные данные изображения"
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        "403":
+          description: "Доступ к чужому изображению запрещён"
+
+  /api/v1/files/by-id:
+    get:
+      tags: ["Files"]
+      summary: "Скачать файл по ID"
+      parameters:
+        - name: fileId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "Бинарные данные файла"
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "403":
+          description: "Доступ к чужому файлу запрещён"
+
+components:
+  securitySchemes:
+    CookieAuth:
+      type: apiKey
+      in: cookie
+      name: AUTH_TOKEN
+      description: "Зашифрованная HttpOnly cookie сессии, устанавливаемая через POST /api/v1/security/login"
+
+  parameters:
+    OriginHeader:
+      name: Origin
+      in: header
+      required: true
+      description: "Origin текущего хоста для прохождения CSRF-проверки Ktor (например, http://localhost:8000)"
+      schema:
+        type: string
+        default: "http://localhost:8000"
+
+  schemas:
+    AuthData:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          example: "burgasvv@gmail.com"
+        password:
+          type: string
+          example: "burgasvv"
+
+    IdentityRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        authority:
+          type: string
+          enum: [ADMIN, USER]
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        password:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        status:
+          type: boolean
+          nullable: true
+        firstname:
+          type: string
+          nullable: true
+        lastname:
+          type: string
+          nullable: true
+        patronymic:
+          type: string
+          nullable: true
+
+    IdentityResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        authority:
+          type: string
+          enum: [ADMIN, USER]
+        email:
+          type: string
+        phone:
+          type: string
+        status:
+          type: boolean
+        firstname:
+          type: string
+        lastname:
+          type: string
+        patronymic:
+          type: string
+        image:
+          $ref: "#/components/schemas/ImageDependency"
+        notes:
+          type: array
+          items:
+            $ref: "#/components/schemas/NoteDependency"
+        notifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/NotificationDependency"
+
+    NoteRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        time:
+          type: string
+          format: date-time
+          nullable: true
+        identityId:
+          type: string
+          format: uuid
+          nullable: true
+
+    NoteResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        time:
+          type: string
+          format: date-time
+        identity:
+          $ref: "#/components/schemas/IdentityDependency"
+        image:
+          $ref: "#/components/schemas/ImageDependency"
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/FileDependency"
+        notification:
+          $ref: "#/components/schemas/NotificationDependency"
+
+    NotificationResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        note:
+          $ref: "#/components/schemas/NoteDependency"
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        isRead:
+          type: boolean
+
+    IdentityDependency:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        authority:
+          type: string
+          enum: [ADMIN, USER]
+        email:
+          type: string
+        phone:
+          type: string
+        status:
+          type: boolean
+        firstname:
+          type: string
+        lastname:
+          type: string
+        patronymic:
+          type: string
+        image:
+          $ref: "#/components/schemas/ImageDependency"
+
+    NoteDependency:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        time:
+          type: string
+          format: date-time
+        image:
+          $ref: "#/components/schemas/ImageDependency"
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/FileDependency"
+
+    NotificationDependency:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        isRead:
+          type: boolean
+
+    ImageDependency:
+      type: object
+      nullable: true
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        contentType:
+          type: string
+
+    FileDependency:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        contentType:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    ExceptionResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+        status:
+          type: string
+        message:
+          type: string

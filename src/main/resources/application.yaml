@@ -18,6 +18,7 @@ ktor:
       - org.burgas.router.NotificationRouterKt.configureNotificationRouter
       - org.burgas.sender.NotificationSenderKt.configureNotificationSender
       - org.burgas.kafka.KafkaConsumerKt.configureKafkaConsumer
+      - org.burgas.swagger.SwaggerKt.configureSwagger
   postgres:
     url: '${POSTGRES_URL:jdbc:postgresql://localhost:5000/notes-tracker-db}'
     user: '${POSTGRES_USER:postgres}'
